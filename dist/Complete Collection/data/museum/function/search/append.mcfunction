@@ -1,0 +1,1 @@
+$data modify storage museum:tmp pg.body append value {"type":"minecraft:item","item":$(item),"description":{"contents":[{"text":"$(mark) ","color":"$(mc)","bold":true},{"text":"$(label)  ","color":"gray"},{"translate":"$(k)","fallback":"$(fb)","color":"white"},{"text":"   $(when)","color":"dark_aqua"}],"width":300},"show_tooltip":$(tt)}

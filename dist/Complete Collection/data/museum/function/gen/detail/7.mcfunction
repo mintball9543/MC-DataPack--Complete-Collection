@@ -1,0 +1,6 @@
+data modify storage museum:tmp list set value [{text:""}]
+execute unless predicate {"type":"minecraft:entity_properties","entity":"this","predicate":{"minecraft:type_specific/player":{"advancements":{"minecraft:husbandry/leash_all_frog_variants":{"minecraft:cold":true}}}}} run data modify storage museum:tmp list append value {"text":"추운 지역 개구리(초록)","color":"white","extra":[{"text":"   ","color":"gray"}]}
+execute unless predicate {"type":"minecraft:entity_properties","entity":"this","predicate":{"minecraft:type_specific/player":{"advancements":{"minecraft:husbandry/leash_all_frog_variants":{"minecraft:temperate":true}}}}} run data modify storage museum:tmp list append value {"text":"온대 개구리(주황)","color":"white","extra":[{"text":"   ","color":"gray"}]}
+execute unless predicate {"type":"minecraft:entity_properties","entity":"this","predicate":{"minecraft:type_specific/player":{"advancements":{"minecraft:husbandry/leash_all_frog_variants":{"minecraft:warm":true}}}}} run data modify storage museum:tmp list append value {"text":"따뜻한 지역 개구리(흰색)","color":"white","extra":[{"text":"   ","color":"gray"}]}
+data modify storage museum:tmp dt set value {"title":{"translate":"advancements.husbandry.leash_all_frog_variants.title","color":"gold"},"total":3}
+function museum:ui/detail_show

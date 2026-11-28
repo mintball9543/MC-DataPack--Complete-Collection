@@ -1,0 +1,1 @@
+$data modify storage museum:tmp kb append value {"text":" $(ch) ","color":"aqua","bold":true,"click_event":{"action":"run_command","command":"/trigger museum set $(v)"},"hover_event":{"action":"show_text","value":"‘$(ch)’ 추가"}}

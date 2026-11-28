@@ -1,0 +1,1 @@
+$dialog show @s {"after_action":"none","pause":false,"type":"minecraft:confirmation","title":{"text":"이름 검색 (초성)","color":"gold"},"body":$(body),"yes":{"label":"⌫ 한 글자 지우기","action":{"type":"run_command","command":"/trigger museum set $(bk)"}},"no":{"label":"메뉴","action":{"type":"run_command","command":"/trigger museum set 1"}}}

@@ -1,0 +1,1535 @@
+﻿번호,아이템 ID,영어 이름
+1,minecraft:stone,Stone
+2,minecraft:granite,Granite
+3,minecraft:polished_granite,Polished Granite
+4,minecraft:diorite,Diorite
+5,minecraft:polished_diorite,Polished Diorite
+6,minecraft:andesite,Andesite
+7,minecraft:polished_andesite,Polished Andesite
+8,minecraft:deepslate,Deepslate
+9,minecraft:cobbled_deepslate,Cobbled Deepslate
+10,minecraft:polished_deepslate,Polished Deepslate
+11,minecraft:calcite,Calcite
+12,minecraft:tuff,Tuff
+13,minecraft:tuff_slab,Tuff Slab
+14,minecraft:tuff_stairs,Tuff Stairs
+15,minecraft:tuff_wall,Tuff Wall
+16,minecraft:chiseled_tuff,Chiseled Tuff
+17,minecraft:polished_tuff,Polished Tuff
+18,minecraft:polished_tuff_slab,Polished Tuff Slab
+19,minecraft:polished_tuff_stairs,Polished Tuff Stairs
+20,minecraft:polished_tuff_wall,Polished Tuff Wall
+21,minecraft:tuff_bricks,Tuff Bricks
+22,minecraft:tuff_brick_slab,Tuff Brick Slab
+23,minecraft:tuff_brick_stairs,Tuff Brick Stairs
+24,minecraft:tuff_brick_wall,Tuff Brick Wall
+25,minecraft:chiseled_tuff_bricks,Chiseled Tuff Bricks
+26,minecraft:sulfur,Sulfur
+27,minecraft:potent_sulfur,Potent Sulfur
+28,minecraft:sulfur_slab,Sulfur Slab
+29,minecraft:sulfur_stairs,Sulfur Stairs
+30,minecraft:sulfur_wall,Sulfur Wall
+31,minecraft:polished_sulfur,Polished Sulfur
+32,minecraft:polished_sulfur_slab,Polished Sulfur Slab
+33,minecraft:polished_sulfur_stairs,Polished Sulfur Stairs
+34,minecraft:polished_sulfur_wall,Polished Sulfur Wall
+35,minecraft:sulfur_bricks,Sulfur Bricks
+36,minecraft:sulfur_brick_slab,Sulfur Brick Slab
+37,minecraft:sulfur_brick_stairs,Sulfur Brick Stairs
+38,minecraft:sulfur_brick_wall,Sulfur Brick Wall
+39,minecraft:chiseled_sulfur,Chiseled Sulfur
+40,minecraft:cinnabar,Cinnabar
+41,minecraft:cinnabar_slab,Cinnabar Slab
+42,minecraft:cinnabar_stairs,Cinnabar Stairs
+43,minecraft:cinnabar_wall,Cinnabar Wall
+44,minecraft:polished_cinnabar,Polished Cinnabar
+45,minecraft:polished_cinnabar_slab,Polished Cinnabar Slab
+46,minecraft:polished_cinnabar_stairs,Polished Cinnabar Stairs
+47,minecraft:polished_cinnabar_wall,Polished Cinnabar Wall
+48,minecraft:cinnabar_bricks,Cinnabar Bricks
+49,minecraft:cinnabar_brick_slab,Cinnabar Brick Slab
+50,minecraft:cinnabar_brick_stairs,Cinnabar Brick Stairs
+51,minecraft:cinnabar_brick_wall,Cinnabar Brick Wall
+52,minecraft:chiseled_cinnabar,Chiseled Cinnabar
+53,minecraft:dripstone_block,Dripstone Block
+54,minecraft:grass_block,Grass Block
+55,minecraft:dirt,Dirt
+56,minecraft:coarse_dirt,Coarse Dirt
+57,minecraft:podzol,Podzol
+58,minecraft:rooted_dirt,Rooted Dirt
+59,minecraft:mud,Mud
+60,minecraft:crimson_nylium,Crimson Nylium
+61,minecraft:warped_nylium,Warped Nylium
+62,minecraft:cobblestone,Cobblestone
+63,minecraft:oak_planks,Oak Planks
+64,minecraft:spruce_planks,Spruce Planks
+65,minecraft:birch_planks,Birch Planks
+66,minecraft:jungle_planks,Jungle Planks
+67,minecraft:acacia_planks,Acacia Planks
+68,minecraft:cherry_planks,Cherry Planks
+69,minecraft:dark_oak_planks,Dark Oak Planks
+70,minecraft:pale_oak_planks,Pale Oak Planks
+71,minecraft:mangrove_planks,Mangrove Planks
+72,minecraft:poplar_planks,Poplar Planks
+73,minecraft:bamboo_planks,Bamboo Planks
+74,minecraft:crimson_planks,Crimson Planks
+75,minecraft:warped_planks,Warped Planks
+76,minecraft:bamboo_mosaic,Bamboo Mosaic
+77,minecraft:oak_sapling,Oak Sapling
+78,minecraft:spruce_sapling,Spruce Sapling
+79,minecraft:birch_sapling,Birch Sapling
+80,minecraft:jungle_sapling,Jungle Sapling
+81,minecraft:acacia_sapling,Acacia Sapling
+82,minecraft:cherry_sapling,Cherry Sapling
+83,minecraft:dark_oak_sapling,Dark Oak Sapling
+84,minecraft:pale_oak_sapling,Pale Oak Sapling
+85,minecraft:mangrove_propagule,Mangrove Propagule
+86,minecraft:poplar_sapling,Poplar Sapling
+87,minecraft:sand,Sand
+88,minecraft:red_sand,Red Sand
+89,minecraft:gravel,Gravel
+90,minecraft:coal_ore,Coal Ore
+91,minecraft:deepslate_coal_ore,Deepslate Coal Ore
+92,minecraft:iron_ore,Iron Ore
+93,minecraft:deepslate_iron_ore,Deepslate Iron Ore
+94,minecraft:copper_ore,Copper Ore
+95,minecraft:deepslate_copper_ore,Deepslate Copper Ore
+96,minecraft:gold_ore,Gold Ore
+97,minecraft:deepslate_gold_ore,Deepslate Gold Ore
+98,minecraft:redstone_ore,Redstone Ore
+99,minecraft:deepslate_redstone_ore,Deepslate Redstone Ore
+100,minecraft:emerald_ore,Emerald Ore
+101,minecraft:deepslate_emerald_ore,Deepslate Emerald Ore
+102,minecraft:lapis_ore,Lapis Lazuli Ore
+103,minecraft:deepslate_lapis_ore,Deepslate Lapis Lazuli Ore
+104,minecraft:diamond_ore,Diamond Ore
+105,minecraft:deepslate_diamond_ore,Deepslate Diamond Ore
+106,minecraft:nether_gold_ore,Nether Gold Ore
+107,minecraft:nether_quartz_ore,Nether Quartz Ore
+108,minecraft:ancient_debris,Ancient Debris
+109,minecraft:coal_block,Block of Coal
+110,minecraft:raw_iron_block,Block of Raw Iron
+111,minecraft:raw_copper_block,Block of Raw Copper
+112,minecraft:raw_gold_block,Block of Raw Gold
+113,minecraft:heavy_core,Heavy Core
+114,minecraft:amethyst_block,Block of Amethyst
+115,minecraft:iron_block,Block of Iron
+116,minecraft:copper_block,Block of Copper
+117,minecraft:exposed_copper,Exposed Copper
+118,minecraft:weathered_copper,Weathered Copper
+119,minecraft:oxidized_copper,Oxidized Copper
+120,minecraft:waxed_copper_block,Waxed Block of Copper
+121,minecraft:waxed_exposed_copper,Waxed Exposed Copper
+122,minecraft:waxed_weathered_copper,Waxed Weathered Copper
+123,minecraft:waxed_oxidized_copper,Waxed Oxidized Copper
+124,minecraft:gold_block,Block of Gold
+125,minecraft:diamond_block,Block of Diamond
+126,minecraft:netherite_block,Block of Netherite
+127,minecraft:chiseled_copper,Chiseled Copper
+128,minecraft:exposed_chiseled_copper,Exposed Chiseled Copper
+129,minecraft:weathered_chiseled_copper,Weathered Chiseled Copper
+130,minecraft:oxidized_chiseled_copper,Oxidized Chiseled Copper
+131,minecraft:waxed_chiseled_copper,Waxed Chiseled Copper
+132,minecraft:waxed_exposed_chiseled_copper,Waxed Exposed Chiseled Copper
+133,minecraft:waxed_weathered_chiseled_copper,Waxed Weathered Chiseled Copper
+134,minecraft:waxed_oxidized_chiseled_copper,Waxed Oxidized Chiseled Copper
+135,minecraft:cut_copper,Cut Copper
+136,minecraft:exposed_cut_copper,Exposed Cut Copper
+137,minecraft:weathered_cut_copper,Weathered Cut Copper
+138,minecraft:oxidized_cut_copper,Oxidized Cut Copper
+139,minecraft:waxed_cut_copper,Waxed Cut Copper
+140,minecraft:waxed_exposed_cut_copper,Waxed Exposed Cut Copper
+141,minecraft:waxed_weathered_cut_copper,Waxed Weathered Cut Copper
+142,minecraft:waxed_oxidized_cut_copper,Waxed Oxidized Cut Copper
+143,minecraft:cut_copper_stairs,Cut Copper Stairs
+144,minecraft:exposed_cut_copper_stairs,Exposed Cut Copper Stairs
+145,minecraft:weathered_cut_copper_stairs,Weathered Cut Copper Stairs
+146,minecraft:oxidized_cut_copper_stairs,Oxidized Cut Copper Stairs
+147,minecraft:waxed_cut_copper_stairs,Waxed Cut Copper Stairs
+148,minecraft:waxed_exposed_cut_copper_stairs,Waxed Exposed Cut Copper Stairs
+149,minecraft:waxed_weathered_cut_copper_stairs,Waxed Weathered Cut Copper Stairs
+150,minecraft:waxed_oxidized_cut_copper_stairs,Waxed Oxidized Cut Copper Stairs
+151,minecraft:cut_copper_slab,Cut Copper Slab
+152,minecraft:exposed_cut_copper_slab,Exposed Cut Copper Slab
+153,minecraft:weathered_cut_copper_slab,Weathered Cut Copper Slab
+154,minecraft:oxidized_cut_copper_slab,Oxidized Cut Copper Slab
+155,minecraft:waxed_cut_copper_slab,Waxed Cut Copper Slab
+156,minecraft:waxed_exposed_cut_copper_slab,Waxed Exposed Cut Copper Slab
+157,minecraft:waxed_weathered_cut_copper_slab,Waxed Weathered Cut Copper Slab
+158,minecraft:waxed_oxidized_cut_copper_slab,Waxed Oxidized Cut Copper Slab
+159,minecraft:oak_log,Oak Log
+160,minecraft:spruce_log,Spruce Log
+161,minecraft:birch_log,Birch Log
+162,minecraft:jungle_log,Jungle Log
+163,minecraft:acacia_log,Acacia Log
+164,minecraft:cherry_log,Cherry Log
+165,minecraft:pale_oak_log,Pale Oak Log
+166,minecraft:dark_oak_log,Dark Oak Log
+167,minecraft:mangrove_log,Mangrove Log
+168,minecraft:poplar_log,Poplar Log
+169,minecraft:mangrove_roots,Mangrove Roots
+170,minecraft:muddy_mangrove_roots,Muddy Mangrove Roots
+171,minecraft:crimson_stem,Crimson Stem
+172,minecraft:warped_stem,Warped Stem
+173,minecraft:bamboo_block,Block of Bamboo
+174,minecraft:stripped_oak_log,Stripped Oak Log
+175,minecraft:stripped_spruce_log,Stripped Spruce Log
+176,minecraft:stripped_birch_log,Stripped Birch Log
+177,minecraft:stripped_jungle_log,Stripped Jungle Log
+178,minecraft:stripped_acacia_log,Stripped Acacia Log
+179,minecraft:stripped_cherry_log,Stripped Cherry Log
+180,minecraft:stripped_dark_oak_log,Stripped Dark Oak Log
+181,minecraft:stripped_pale_oak_log,Stripped Pale Oak Log
+182,minecraft:stripped_mangrove_log,Stripped Mangrove Log
+183,minecraft:stripped_poplar_log,Stripped Poplar Log
+184,minecraft:stripped_crimson_stem,Stripped Crimson Stem
+185,minecraft:stripped_warped_stem,Stripped Warped Stem
+186,minecraft:stripped_oak_wood,Stripped Oak Wood
+187,minecraft:stripped_spruce_wood,Stripped Spruce Wood
+188,minecraft:stripped_birch_wood,Stripped Birch Wood
+189,minecraft:stripped_jungle_wood,Stripped Jungle Wood
+190,minecraft:stripped_acacia_wood,Stripped Acacia Wood
+191,minecraft:stripped_cherry_wood,Stripped Cherry Wood
+192,minecraft:stripped_dark_oak_wood,Stripped Dark Oak Wood
+193,minecraft:stripped_pale_oak_wood,Stripped Pale Oak Wood
+194,minecraft:stripped_mangrove_wood,Stripped Mangrove Wood
+195,minecraft:stripped_poplar_wood,Stripped Poplar Wood
+196,minecraft:stripped_crimson_hyphae,Stripped Crimson Hyphae
+197,minecraft:stripped_warped_hyphae,Stripped Warped Hyphae
+198,minecraft:stripped_bamboo_block,Block of Stripped Bamboo
+199,minecraft:oak_wood,Oak Wood
+200,minecraft:spruce_wood,Spruce Wood
+201,minecraft:birch_wood,Birch Wood
+202,minecraft:jungle_wood,Jungle Wood
+203,minecraft:acacia_wood,Acacia Wood
+204,minecraft:cherry_wood,Cherry Wood
+205,minecraft:pale_oak_wood,Pale Oak Wood
+206,minecraft:dark_oak_wood,Dark Oak Wood
+207,minecraft:mangrove_wood,Mangrove Wood
+208,minecraft:poplar_wood,Poplar Wood
+209,minecraft:crimson_hyphae,Crimson Hyphae
+210,minecraft:warped_hyphae,Warped Hyphae
+211,minecraft:oak_leaves,Oak Leaves
+212,minecraft:spruce_leaves,Spruce Leaves
+213,minecraft:birch_leaves,Birch Leaves
+214,minecraft:jungle_leaves,Jungle Leaves
+215,minecraft:acacia_leaves,Acacia Leaves
+216,minecraft:cherry_leaves,Cherry Leaves
+217,minecraft:dark_oak_leaves,Dark Oak Leaves
+218,minecraft:pale_oak_leaves,Pale Oak Leaves
+219,minecraft:mangrove_leaves,Mangrove Leaves
+220,minecraft:red_poplar_leaves,Red Poplar Leaves
+221,minecraft:orange_poplar_leaves,Orange Poplar Leaves
+222,minecraft:yellow_poplar_leaves,Yellow Poplar Leaves
+223,minecraft:azalea_leaves,Azalea Leaves
+224,minecraft:flowering_azalea_leaves,Flowering Azalea Leaves
+225,minecraft:sponge,Sponge
+226,minecraft:wet_sponge,Wet Sponge
+227,minecraft:glass,Glass
+228,minecraft:tinted_glass,Tinted Glass
+229,minecraft:lapis_block,Block of Lapis Lazuli
+230,minecraft:sandstone,Sandstone
+231,minecraft:chiseled_sandstone,Chiseled Sandstone
+232,minecraft:cut_sandstone,Cut Sandstone
+233,minecraft:cobweb,Cobweb
+234,minecraft:short_grass,Short Grass
+235,minecraft:fern,Fern
+236,minecraft:bush,Bush
+237,minecraft:red_shrub,Red Shrub
+238,minecraft:azalea,Azalea
+239,minecraft:flowering_azalea,Flowering Azalea
+240,minecraft:dead_bush,Dead Bush
+241,minecraft:firefly_bush,Firefly Bush
+242,minecraft:short_dry_grass,Short Dry Grass
+243,minecraft:tall_dry_grass,Tall Dry Grass
+244,minecraft:seagrass,Seagrass
+245,minecraft:sea_pickle,Sea Pickle
+246,minecraft:white_wool,White Wool
+247,minecraft:orange_wool,Orange Wool
+248,minecraft:magenta_wool,Magenta Wool
+249,minecraft:light_blue_wool,Light Blue Wool
+250,minecraft:yellow_wool,Yellow Wool
+251,minecraft:lime_wool,Lime Wool
+252,minecraft:pink_wool,Pink Wool
+253,minecraft:gray_wool,Gray Wool
+254,minecraft:light_gray_wool,Light Gray Wool
+255,minecraft:cyan_wool,Cyan Wool
+256,minecraft:purple_wool,Purple Wool
+257,minecraft:blue_wool,Blue Wool
+258,minecraft:brown_wool,Brown Wool
+259,minecraft:green_wool,Green Wool
+260,minecraft:red_wool,Red Wool
+261,minecraft:black_wool,Black Wool
+262,minecraft:white_wool_stairs,White Wool Stairs
+263,minecraft:orange_wool_stairs,Orange Wool Stairs
+264,minecraft:magenta_wool_stairs,Magenta Wool Stairs
+265,minecraft:light_blue_wool_stairs,Light Blue Wool Stairs
+266,minecraft:yellow_wool_stairs,Yellow Wool Stairs
+267,minecraft:lime_wool_stairs,Lime Wool Stairs
+268,minecraft:pink_wool_stairs,Pink Wool Stairs
+269,minecraft:gray_wool_stairs,Gray Wool Stairs
+270,minecraft:light_gray_wool_stairs,Light Gray Wool Stairs
+271,minecraft:cyan_wool_stairs,Cyan Wool Stairs
+272,minecraft:purple_wool_stairs,Purple Wool Stairs
+273,minecraft:blue_wool_stairs,Blue Wool Stairs
+274,minecraft:brown_wool_stairs,Brown Wool Stairs
+275,minecraft:green_wool_stairs,Green Wool Stairs
+276,minecraft:red_wool_stairs,Red Wool Stairs
+277,minecraft:black_wool_stairs,Black Wool Stairs
+278,minecraft:white_wool_slab,White Wool Slab
+279,minecraft:orange_wool_slab,Orange Wool Slab
+280,minecraft:magenta_wool_slab,Magenta Wool Slab
+281,minecraft:light_blue_wool_slab,Light Blue Wool Slab
+282,minecraft:yellow_wool_slab,Yellow Wool Slab
+283,minecraft:lime_wool_slab,Lime Wool Slab
+284,minecraft:pink_wool_slab,Pink Wool Slab
+285,minecraft:gray_wool_slab,Gray Wool Slab
+286,minecraft:light_gray_wool_slab,Light Gray Wool Slab
+287,minecraft:cyan_wool_slab,Cyan Wool Slab
+288,minecraft:purple_wool_slab,Purple Wool Slab
+289,minecraft:blue_wool_slab,Blue Wool Slab
+290,minecraft:brown_wool_slab,Brown Wool Slab
+291,minecraft:green_wool_slab,Green Wool Slab
+292,minecraft:red_wool_slab,Red Wool Slab
+293,minecraft:black_wool_slab,Black Wool Slab
+294,minecraft:dandelion,Dandelion
+295,minecraft:golden_dandelion,Golden Dandelion
+296,minecraft:open_eyeblossom,Open Eyeblossom
+297,minecraft:closed_eyeblossom,Closed Eyeblossom
+298,minecraft:poppy,Poppy
+299,minecraft:blue_orchid,Blue Orchid
+300,minecraft:allium,Allium
+301,minecraft:azure_bluet,Azure Bluet
+302,minecraft:red_tulip,Red Tulip
+303,minecraft:orange_tulip,Orange Tulip
+304,minecraft:white_tulip,White Tulip
+305,minecraft:pink_tulip,Pink Tulip
+306,minecraft:oxeye_daisy,Oxeye Daisy
+307,minecraft:cornflower,Cornflower
+308,minecraft:lily_of_the_valley,Lily of the Valley
+309,minecraft:wither_rose,Wither Rose
+310,minecraft:torchflower,Torchflower
+311,minecraft:pitcher_plant,Pitcher Plant
+312,minecraft:spore_blossom,Spore Blossom
+313,minecraft:brown_mushroom,Brown Mushroom
+314,minecraft:red_mushroom,Red Mushroom
+315,minecraft:shelf_mushroom,Shelf Mushroom
+316,minecraft:crimson_fungus,Crimson Fungus
+317,minecraft:warped_fungus,Warped Fungus
+318,minecraft:crimson_roots,Crimson Roots
+319,minecraft:warped_roots,Warped Roots
+320,minecraft:nether_sprouts,Nether Sprouts
+321,minecraft:weeping_vines,Weeping Vines
+322,minecraft:twisting_vines,Twisting Vines
+323,minecraft:sugar_cane,Sugar Cane
+324,minecraft:kelp,Kelp
+325,minecraft:pink_petals,Pink Petals
+326,minecraft:wildflowers,Wildflowers
+327,minecraft:leaf_litter,Leaf Litter
+328,minecraft:moss_carpet,Moss Carpet
+329,minecraft:moss_block,Moss Block
+330,minecraft:pale_moss_carpet,Pale Moss Carpet
+331,minecraft:pale_hanging_moss,Pale Hanging Moss
+332,minecraft:pale_moss_block,Pale Moss Block
+333,minecraft:hanging_roots,Hanging Roots
+334,minecraft:big_dripleaf,Big Dripleaf
+335,minecraft:small_dripleaf,Small Dripleaf
+336,minecraft:bamboo,Bamboo
+337,minecraft:oak_slab,Oak Slab
+338,minecraft:spruce_slab,Spruce Slab
+339,minecraft:birch_slab,Birch Slab
+340,minecraft:jungle_slab,Jungle Slab
+341,minecraft:acacia_slab,Acacia Slab
+342,minecraft:cherry_slab,Cherry Slab
+343,minecraft:dark_oak_slab,Dark Oak Slab
+344,minecraft:pale_oak_slab,Pale Oak Slab
+345,minecraft:mangrove_slab,Mangrove Slab
+346,minecraft:poplar_slab,Poplar Slab
+347,minecraft:bamboo_slab,Bamboo Slab
+348,minecraft:bamboo_mosaic_slab,Bamboo Mosaic Slab
+349,minecraft:crimson_slab,Crimson Slab
+350,minecraft:warped_slab,Warped Slab
+351,minecraft:stone_slab,Stone Slab
+352,minecraft:smooth_stone_slab,Smooth Stone Slab
+353,minecraft:sandstone_slab,Sandstone Slab
+354,minecraft:cut_sandstone_slab,Cut Sandstone Slab
+355,minecraft:cobblestone_slab,Cobblestone Slab
+356,minecraft:brick_slab,Brick Slab
+357,minecraft:stone_brick_slab,Stone Brick Slab
+358,minecraft:mud_brick_slab,Mud Brick Slab
+359,minecraft:nether_brick_slab,Nether Brick Slab
+360,minecraft:quartz_slab,Quartz Slab
+361,minecraft:red_sandstone_slab,Red Sandstone Slab
+362,minecraft:cut_red_sandstone_slab,Cut Red Sandstone Slab
+363,minecraft:purpur_slab,Purpur Slab
+364,minecraft:prismarine_slab,Prismarine Slab
+365,minecraft:prismarine_brick_slab,Prismarine Brick Slab
+366,minecraft:dark_prismarine_slab,Dark Prismarine Slab
+367,minecraft:smooth_quartz,Smooth Quartz Block
+368,minecraft:smooth_red_sandstone,Smooth Red Sandstone
+369,minecraft:smooth_sandstone,Smooth Sandstone
+370,minecraft:smooth_stone,Smooth Stone
+371,minecraft:bricks,Bricks
+372,minecraft:acacia_shelf,Acacia Shelf
+373,minecraft:bamboo_shelf,Bamboo Shelf
+374,minecraft:birch_shelf,Birch Shelf
+375,minecraft:cherry_shelf,Cherry Shelf
+376,minecraft:crimson_shelf,Crimson Shelf
+377,minecraft:dark_oak_shelf,Dark Oak Shelf
+378,minecraft:jungle_shelf,Jungle Shelf
+379,minecraft:mangrove_shelf,Mangrove Shelf
+380,minecraft:poplar_shelf,Poplar Shelf
+381,minecraft:oak_shelf,Oak Shelf
+382,minecraft:pale_oak_shelf,Pale Oak Shelf
+383,minecraft:spruce_shelf,Spruce Shelf
+384,minecraft:warped_shelf,Warped Shelf
+385,minecraft:bookshelf,Bookshelf
+386,minecraft:chiseled_bookshelf,Chiseled Bookshelf
+387,minecraft:decorated_pot,Decorated Pot
+388,minecraft:mossy_cobblestone,Mossy Cobblestone
+389,minecraft:obsidian,Obsidian
+390,minecraft:torch,Torch
+391,minecraft:end_rod,End Rod
+392,minecraft:chorus_flower,Chorus Flower
+393,minecraft:purpur_block,Purpur Block
+394,minecraft:purpur_pillar,Purpur Pillar
+395,minecraft:purpur_stairs,Purpur Stairs
+396,minecraft:creaking_heart,Creaking Heart
+397,minecraft:chest,Chest
+398,minecraft:crafting_table,Crafting Table
+399,minecraft:furnace,Furnace
+400,minecraft:ladder,Ladder
+401,minecraft:cobblestone_stairs,Cobblestone Stairs
+402,minecraft:snow,Snow
+403,minecraft:ice,Ice
+404,minecraft:snow_block,Snow Block
+405,minecraft:cactus,Cactus
+406,minecraft:cactus_flower,Cactus Flower
+407,minecraft:clay,Clay
+408,minecraft:jukebox,Jukebox
+409,minecraft:oak_fence,Oak Fence
+410,minecraft:spruce_fence,Spruce Fence
+411,minecraft:birch_fence,Birch Fence
+412,minecraft:jungle_fence,Jungle Fence
+413,minecraft:acacia_fence,Acacia Fence
+414,minecraft:cherry_fence,Cherry Fence
+415,minecraft:dark_oak_fence,Dark Oak Fence
+416,minecraft:pale_oak_fence,Pale Oak Fence
+417,minecraft:mangrove_fence,Mangrove Fence
+418,minecraft:poplar_fence,Poplar Fence
+419,minecraft:bamboo_fence,Bamboo Fence
+420,minecraft:crimson_fence,Crimson Fence
+421,minecraft:warped_fence,Warped Fence
+422,minecraft:pumpkin,Pumpkin
+423,minecraft:carved_pumpkin,Carved Pumpkin
+424,minecraft:jack_o_lantern,Jack o'Lantern
+425,minecraft:netherrack,Netherrack
+426,minecraft:soul_sand,Soul Sand
+427,minecraft:soul_soil,Soul Soil
+428,minecraft:basalt,Basalt
+429,minecraft:polished_basalt,Polished Basalt
+430,minecraft:smooth_basalt,Smooth Basalt
+431,minecraft:soul_torch,Soul Torch
+432,minecraft:copper_torch,Copper Torch
+433,minecraft:glowstone,Glowstone
+434,minecraft:stone_bricks,Stone Bricks
+435,minecraft:mossy_stone_bricks,Mossy Stone Bricks
+436,minecraft:cracked_stone_bricks,Cracked Stone Bricks
+437,minecraft:chiseled_stone_bricks,Chiseled Stone Bricks
+438,minecraft:packed_mud,Packed Mud
+439,minecraft:mud_bricks,Mud Bricks
+440,minecraft:deepslate_bricks,Deepslate Bricks
+441,minecraft:cracked_deepslate_bricks,Cracked Deepslate Bricks
+442,minecraft:deepslate_tiles,Deepslate Tiles
+443,minecraft:cracked_deepslate_tiles,Cracked Deepslate Tiles
+444,minecraft:chiseled_deepslate,Chiseled Deepslate
+445,minecraft:brown_mushroom_block,Brown Mushroom Block
+446,minecraft:red_mushroom_block,Red Mushroom Block
+447,minecraft:mushroom_stem,Mushroom Stem
+448,minecraft:iron_bars,Iron Bars
+449,minecraft:copper_bars,Copper Bars
+450,minecraft:exposed_copper_bars,Exposed Copper Bars
+451,minecraft:weathered_copper_bars,Weathered Copper Bars
+452,minecraft:oxidized_copper_bars,Oxidized Copper Bars
+453,minecraft:waxed_copper_bars,Waxed Copper Bars
+454,minecraft:waxed_exposed_copper_bars,Waxed Exposed Copper Bars
+455,minecraft:waxed_weathered_copper_bars,Waxed Weathered Copper Bars
+456,minecraft:waxed_oxidized_copper_bars,Waxed Oxidized Copper Bars
+457,minecraft:iron_chain,Iron Chain
+458,minecraft:copper_chain,Copper Chain
+459,minecraft:exposed_copper_chain,Exposed Copper Chain
+460,minecraft:weathered_copper_chain,Weathered Copper Chain
+461,minecraft:oxidized_copper_chain,Oxidized Copper Chain
+462,minecraft:waxed_copper_chain,Waxed Copper Chain
+463,minecraft:waxed_exposed_copper_chain,Waxed Exposed Copper Chain
+464,minecraft:waxed_weathered_copper_chain,Waxed Weathered Copper Chain
+465,minecraft:waxed_oxidized_copper_chain,Waxed Oxidized Copper Chain
+466,minecraft:glass_pane,Glass Pane
+467,minecraft:melon,Melon
+468,minecraft:vine,Vines
+469,minecraft:glow_lichen,Glow Lichen
+470,minecraft:resin_clump,Resin Clump
+471,minecraft:resin_block,Block of Resin
+472,minecraft:resin_bricks,Resin Bricks
+473,minecraft:resin_brick_stairs,Resin Brick Stairs
+474,minecraft:resin_brick_slab,Resin Brick Slab
+475,minecraft:resin_brick_wall,Resin Brick Wall
+476,minecraft:chiseled_resin_bricks,Chiseled Resin Bricks
+477,minecraft:brick_stairs,Brick Stairs
+478,minecraft:stone_brick_stairs,Stone Brick Stairs
+479,minecraft:mud_brick_stairs,Mud Brick Stairs
+480,minecraft:mycelium,Mycelium
+481,minecraft:lily_pad,Lily Pad
+482,minecraft:nether_bricks,Nether Bricks
+483,minecraft:cracked_nether_bricks,Cracked Nether Bricks
+484,minecraft:chiseled_nether_bricks,Chiseled Nether Bricks
+485,minecraft:nether_brick_fence,Nether Brick Fence
+486,minecraft:nether_brick_stairs,Nether Brick Stairs
+487,minecraft:sculk,Sculk
+488,minecraft:sculk_vein,Sculk Vein
+489,minecraft:sculk_catalyst,Sculk Catalyst
+490,minecraft:sculk_shrieker,Sculk Shrieker
+491,minecraft:enchanting_table,Enchanting Table
+492,minecraft:end_stone,End Stone
+493,minecraft:end_stone_bricks,End Stone Bricks
+494,minecraft:dragon_egg,Dragon Egg
+495,minecraft:sandstone_stairs,Sandstone Stairs
+496,minecraft:ender_chest,Ender Chest
+497,minecraft:emerald_block,Block of Emerald
+498,minecraft:oak_stairs,Oak Stairs
+499,minecraft:spruce_stairs,Spruce Stairs
+500,minecraft:birch_stairs,Birch Stairs
+501,minecraft:jungle_stairs,Jungle Stairs
+502,minecraft:acacia_stairs,Acacia Stairs
+503,minecraft:cherry_stairs,Cherry Stairs
+504,minecraft:dark_oak_stairs,Dark Oak Stairs
+505,minecraft:pale_oak_stairs,Pale Oak Stairs
+506,minecraft:mangrove_stairs,Mangrove Stairs
+507,minecraft:poplar_stairs,Poplar Stairs
+508,minecraft:bamboo_stairs,Bamboo Stairs
+509,minecraft:bamboo_mosaic_stairs,Bamboo Mosaic Stairs
+510,minecraft:crimson_stairs,Crimson Stairs
+511,minecraft:warped_stairs,Warped Stairs
+512,minecraft:beacon,Beacon
+513,minecraft:cobblestone_wall,Cobblestone Wall
+514,minecraft:mossy_cobblestone_wall,Mossy Cobblestone Wall
+515,minecraft:brick_wall,Brick Wall
+516,minecraft:prismarine_wall,Prismarine Wall
+517,minecraft:red_sandstone_wall,Red Sandstone Wall
+518,minecraft:mossy_stone_brick_wall,Mossy Stone Brick Wall
+519,minecraft:granite_wall,Granite Wall
+520,minecraft:stone_brick_wall,Stone Brick Wall
+521,minecraft:mud_brick_wall,Mud Brick Wall
+522,minecraft:nether_brick_wall,Nether Brick Wall
+523,minecraft:andesite_wall,Andesite Wall
+524,minecraft:red_nether_brick_wall,Red Nether Brick Wall
+525,minecraft:sandstone_wall,Sandstone Wall
+526,minecraft:end_stone_brick_wall,End Stone Brick Wall
+527,minecraft:diorite_wall,Diorite Wall
+528,minecraft:blackstone_wall,Blackstone Wall
+529,minecraft:polished_blackstone_wall,Polished Blackstone Wall
+530,minecraft:polished_blackstone_brick_wall,Polished Blackstone Brick Wall
+531,minecraft:cobbled_deepslate_wall,Cobbled Deepslate Wall
+532,minecraft:polished_deepslate_wall,Polished Deepslate Wall
+533,minecraft:deepslate_brick_wall,Deepslate Brick Wall
+534,minecraft:deepslate_tile_wall,Deepslate Tile Wall
+535,minecraft:anvil,Anvil
+536,minecraft:chipped_anvil,Chipped Anvil
+537,minecraft:damaged_anvil,Damaged Anvil
+538,minecraft:chiseled_quartz_block,Chiseled Quartz Block
+539,minecraft:quartz_block,Block of Quartz
+540,minecraft:quartz_bricks,Quartz Bricks
+541,minecraft:quartz_pillar,Quartz Pillar
+542,minecraft:quartz_stairs,Quartz Stairs
+543,minecraft:white_terracotta,White Terracotta
+544,minecraft:orange_terracotta,Orange Terracotta
+545,minecraft:magenta_terracotta,Magenta Terracotta
+546,minecraft:light_blue_terracotta,Light Blue Terracotta
+547,minecraft:yellow_terracotta,Yellow Terracotta
+548,minecraft:lime_terracotta,Lime Terracotta
+549,minecraft:pink_terracotta,Pink Terracotta
+550,minecraft:gray_terracotta,Gray Terracotta
+551,minecraft:light_gray_terracotta,Light Gray Terracotta
+552,minecraft:cyan_terracotta,Cyan Terracotta
+553,minecraft:purple_terracotta,Purple Terracotta
+554,minecraft:blue_terracotta,Blue Terracotta
+555,minecraft:brown_terracotta,Brown Terracotta
+556,minecraft:green_terracotta,Green Terracotta
+557,minecraft:red_terracotta,Red Terracotta
+558,minecraft:black_terracotta,Black Terracotta
+559,minecraft:hay_block,Hay Bale
+560,minecraft:white_carpet,White Carpet
+561,minecraft:orange_carpet,Orange Carpet
+562,minecraft:magenta_carpet,Magenta Carpet
+563,minecraft:light_blue_carpet,Light Blue Carpet
+564,minecraft:yellow_carpet,Yellow Carpet
+565,minecraft:lime_carpet,Lime Carpet
+566,minecraft:pink_carpet,Pink Carpet
+567,minecraft:gray_carpet,Gray Carpet
+568,minecraft:light_gray_carpet,Light Gray Carpet
+569,minecraft:cyan_carpet,Cyan Carpet
+570,minecraft:purple_carpet,Purple Carpet
+571,minecraft:blue_carpet,Blue Carpet
+572,minecraft:brown_carpet,Brown Carpet
+573,minecraft:green_carpet,Green Carpet
+574,minecraft:red_carpet,Red Carpet
+575,minecraft:black_carpet,Black Carpet
+576,minecraft:terracotta,Terracotta
+577,minecraft:packed_ice,Packed Ice
+578,minecraft:sunflower,Sunflower
+579,minecraft:lilac,Lilac
+580,minecraft:rose_bush,Rose Bush
+581,minecraft:peony,Peony
+582,minecraft:tall_grass,Tall Grass
+583,minecraft:large_fern,Large Fern
+584,minecraft:white_stained_glass,White Stained Glass
+585,minecraft:orange_stained_glass,Orange Stained Glass
+586,minecraft:magenta_stained_glass,Magenta Stained Glass
+587,minecraft:light_blue_stained_glass,Light Blue Stained Glass
+588,minecraft:yellow_stained_glass,Yellow Stained Glass
+589,minecraft:lime_stained_glass,Lime Stained Glass
+590,minecraft:pink_stained_glass,Pink Stained Glass
+591,minecraft:gray_stained_glass,Gray Stained Glass
+592,minecraft:light_gray_stained_glass,Light Gray Stained Glass
+593,minecraft:cyan_stained_glass,Cyan Stained Glass
+594,minecraft:purple_stained_glass,Purple Stained Glass
+595,minecraft:blue_stained_glass,Blue Stained Glass
+596,minecraft:brown_stained_glass,Brown Stained Glass
+597,minecraft:green_stained_glass,Green Stained Glass
+598,minecraft:red_stained_glass,Red Stained Glass
+599,minecraft:black_stained_glass,Black Stained Glass
+600,minecraft:white_stained_glass_pane,White Stained Glass Pane
+601,minecraft:orange_stained_glass_pane,Orange Stained Glass Pane
+602,minecraft:magenta_stained_glass_pane,Magenta Stained Glass Pane
+603,minecraft:light_blue_stained_glass_pane,Light Blue Stained Glass Pane
+604,minecraft:yellow_stained_glass_pane,Yellow Stained Glass Pane
+605,minecraft:lime_stained_glass_pane,Lime Stained Glass Pane
+606,minecraft:pink_stained_glass_pane,Pink Stained Glass Pane
+607,minecraft:gray_stained_glass_pane,Gray Stained Glass Pane
+608,minecraft:light_gray_stained_glass_pane,Light Gray Stained Glass Pane
+609,minecraft:cyan_stained_glass_pane,Cyan Stained Glass Pane
+610,minecraft:purple_stained_glass_pane,Purple Stained Glass Pane
+611,minecraft:blue_stained_glass_pane,Blue Stained Glass Pane
+612,minecraft:brown_stained_glass_pane,Brown Stained Glass Pane
+613,minecraft:green_stained_glass_pane,Green Stained Glass Pane
+614,minecraft:red_stained_glass_pane,Red Stained Glass Pane
+615,minecraft:black_stained_glass_pane,Black Stained Glass Pane
+616,minecraft:prismarine,Prismarine
+617,minecraft:prismarine_bricks,Prismarine Bricks
+618,minecraft:dark_prismarine,Dark Prismarine
+619,minecraft:prismarine_stairs,Prismarine Stairs
+620,minecraft:prismarine_brick_stairs,Prismarine Brick Stairs
+621,minecraft:dark_prismarine_stairs,Dark Prismarine Stairs
+622,minecraft:sea_lantern,Sea Lantern
+623,minecraft:red_sandstone,Red Sandstone
+624,minecraft:chiseled_red_sandstone,Chiseled Red Sandstone
+625,minecraft:cut_red_sandstone,Cut Red Sandstone
+626,minecraft:red_sandstone_stairs,Red Sandstone Stairs
+627,minecraft:magma_block,Magma Block
+628,minecraft:nether_wart_block,Nether Wart Block
+629,minecraft:warped_wart_block,Warped Wart Block
+630,minecraft:red_nether_bricks,Red Nether Bricks
+631,minecraft:bone_block,Bone Block
+632,minecraft:shulker_box,Shulker Box
+633,minecraft:white_shulker_box,White Shulker Box
+634,minecraft:orange_shulker_box,Orange Shulker Box
+635,minecraft:magenta_shulker_box,Magenta Shulker Box
+636,minecraft:light_blue_shulker_box,Light Blue Shulker Box
+637,minecraft:yellow_shulker_box,Yellow Shulker Box
+638,minecraft:lime_shulker_box,Lime Shulker Box
+639,minecraft:pink_shulker_box,Pink Shulker Box
+640,minecraft:gray_shulker_box,Gray Shulker Box
+641,minecraft:light_gray_shulker_box,Light Gray Shulker Box
+642,minecraft:cyan_shulker_box,Cyan Shulker Box
+643,minecraft:purple_shulker_box,Purple Shulker Box
+644,minecraft:blue_shulker_box,Blue Shulker Box
+645,minecraft:brown_shulker_box,Brown Shulker Box
+646,minecraft:green_shulker_box,Green Shulker Box
+647,minecraft:red_shulker_box,Red Shulker Box
+648,minecraft:black_shulker_box,Black Shulker Box
+649,minecraft:white_glazed_terracotta,White Glazed Terracotta
+650,minecraft:orange_glazed_terracotta,Orange Glazed Terracotta
+651,minecraft:magenta_glazed_terracotta,Magenta Glazed Terracotta
+652,minecraft:light_blue_glazed_terracotta,Light Blue Glazed Terracotta
+653,minecraft:yellow_glazed_terracotta,Yellow Glazed Terracotta
+654,minecraft:lime_glazed_terracotta,Lime Glazed Terracotta
+655,minecraft:pink_glazed_terracotta,Pink Glazed Terracotta
+656,minecraft:gray_glazed_terracotta,Gray Glazed Terracotta
+657,minecraft:light_gray_glazed_terracotta,Light Gray Glazed Terracotta
+658,minecraft:cyan_glazed_terracotta,Cyan Glazed Terracotta
+659,minecraft:purple_glazed_terracotta,Purple Glazed Terracotta
+660,minecraft:blue_glazed_terracotta,Blue Glazed Terracotta
+661,minecraft:brown_glazed_terracotta,Brown Glazed Terracotta
+662,minecraft:green_glazed_terracotta,Green Glazed Terracotta
+663,minecraft:red_glazed_terracotta,Red Glazed Terracotta
+664,minecraft:black_glazed_terracotta,Black Glazed Terracotta
+665,minecraft:white_concrete,White Concrete
+666,minecraft:orange_concrete,Orange Concrete
+667,minecraft:magenta_concrete,Magenta Concrete
+668,minecraft:light_blue_concrete,Light Blue Concrete
+669,minecraft:yellow_concrete,Yellow Concrete
+670,minecraft:lime_concrete,Lime Concrete
+671,minecraft:pink_concrete,Pink Concrete
+672,minecraft:gray_concrete,Gray Concrete
+673,minecraft:light_gray_concrete,Light Gray Concrete
+674,minecraft:cyan_concrete,Cyan Concrete
+675,minecraft:purple_concrete,Purple Concrete
+676,minecraft:blue_concrete,Blue Concrete
+677,minecraft:brown_concrete,Brown Concrete
+678,minecraft:green_concrete,Green Concrete
+679,minecraft:red_concrete,Red Concrete
+680,minecraft:black_concrete,Black Concrete
+681,minecraft:white_concrete_stairs,White Concrete Stairs
+682,minecraft:orange_concrete_stairs,Orange Concrete Stairs
+683,minecraft:magenta_concrete_stairs,Magenta Concrete Stairs
+684,minecraft:light_blue_concrete_stairs,Light Blue Concrete Stairs
+685,minecraft:yellow_concrete_stairs,Yellow Concrete Stairs
+686,minecraft:lime_concrete_stairs,Lime Concrete Stairs
+687,minecraft:pink_concrete_stairs,Pink Concrete Stairs
+688,minecraft:gray_concrete_stairs,Gray Concrete Stairs
+689,minecraft:light_gray_concrete_stairs,Light Gray Concrete Stairs
+690,minecraft:cyan_concrete_stairs,Cyan Concrete Stairs
+691,minecraft:purple_concrete_stairs,Purple Concrete Stairs
+692,minecraft:blue_concrete_stairs,Blue Concrete Stairs
+693,minecraft:brown_concrete_stairs,Brown Concrete Stairs
+694,minecraft:green_concrete_stairs,Green Concrete Stairs
+695,minecraft:red_concrete_stairs,Red Concrete Stairs
+696,minecraft:black_concrete_stairs,Black Concrete Stairs
+697,minecraft:white_concrete_slab,White Concrete Slab
+698,minecraft:orange_concrete_slab,Orange Concrete Slab
+699,minecraft:magenta_concrete_slab,Magenta Concrete Slab
+700,minecraft:light_blue_concrete_slab,Light Blue Concrete Slab
+701,minecraft:yellow_concrete_slab,Yellow Concrete Slab
+702,minecraft:lime_concrete_slab,Lime Concrete Slab
+703,minecraft:pink_concrete_slab,Pink Concrete Slab
+704,minecraft:gray_concrete_slab,Gray Concrete Slab
+705,minecraft:light_gray_concrete_slab,Light Gray Concrete Slab
+706,minecraft:cyan_concrete_slab,Cyan Concrete Slab
+707,minecraft:purple_concrete_slab,Purple Concrete Slab
+708,minecraft:blue_concrete_slab,Blue Concrete Slab
+709,minecraft:brown_concrete_slab,Brown Concrete Slab
+710,minecraft:green_concrete_slab,Green Concrete Slab
+711,minecraft:red_concrete_slab,Red Concrete Slab
+712,minecraft:black_concrete_slab,Black Concrete Slab
+713,minecraft:white_concrete_powder,White Concrete Powder
+714,minecraft:orange_concrete_powder,Orange Concrete Powder
+715,minecraft:magenta_concrete_powder,Magenta Concrete Powder
+716,minecraft:light_blue_concrete_powder,Light Blue Concrete Powder
+717,minecraft:yellow_concrete_powder,Yellow Concrete Powder
+718,minecraft:lime_concrete_powder,Lime Concrete Powder
+719,minecraft:pink_concrete_powder,Pink Concrete Powder
+720,minecraft:gray_concrete_powder,Gray Concrete Powder
+721,minecraft:light_gray_concrete_powder,Light Gray Concrete Powder
+722,minecraft:cyan_concrete_powder,Cyan Concrete Powder
+723,minecraft:purple_concrete_powder,Purple Concrete Powder
+724,minecraft:blue_concrete_powder,Blue Concrete Powder
+725,minecraft:brown_concrete_powder,Brown Concrete Powder
+726,minecraft:green_concrete_powder,Green Concrete Powder
+727,minecraft:red_concrete_powder,Red Concrete Powder
+728,minecraft:black_concrete_powder,Black Concrete Powder
+729,minecraft:turtle_egg,Turtle Egg
+730,minecraft:sniffer_egg,Sniffer Egg
+731,minecraft:dried_ghast,Dried Ghast
+732,minecraft:dead_tube_coral_block,Dead Tube Coral Block
+733,minecraft:dead_brain_coral_block,Dead Brain Coral Block
+734,minecraft:dead_bubble_coral_block,Dead Bubble Coral Block
+735,minecraft:dead_fire_coral_block,Dead Fire Coral Block
+736,minecraft:dead_horn_coral_block,Dead Horn Coral Block
+737,minecraft:tube_coral_block,Tube Coral Block
+738,minecraft:brain_coral_block,Brain Coral Block
+739,minecraft:bubble_coral_block,Bubble Coral Block
+740,minecraft:fire_coral_block,Fire Coral Block
+741,minecraft:horn_coral_block,Horn Coral Block
+742,minecraft:tube_coral,Tube Coral
+743,minecraft:brain_coral,Brain Coral
+744,minecraft:bubble_coral,Bubble Coral
+745,minecraft:fire_coral,Fire Coral
+746,minecraft:horn_coral,Horn Coral
+747,minecraft:dead_brain_coral,Dead Brain Coral
+748,minecraft:dead_bubble_coral,Dead Bubble Coral
+749,minecraft:dead_fire_coral,Dead Fire Coral
+750,minecraft:dead_horn_coral,Dead Horn Coral
+751,minecraft:dead_tube_coral,Dead Tube Coral
+752,minecraft:tube_coral_fan,Tube Coral Fan
+753,minecraft:brain_coral_fan,Brain Coral Fan
+754,minecraft:bubble_coral_fan,Bubble Coral Fan
+755,minecraft:fire_coral_fan,Fire Coral Fan
+756,minecraft:horn_coral_fan,Horn Coral Fan
+757,minecraft:dead_tube_coral_fan,Dead Tube Coral Fan
+758,minecraft:dead_brain_coral_fan,Dead Brain Coral Fan
+759,minecraft:dead_bubble_coral_fan,Dead Bubble Coral Fan
+760,minecraft:dead_fire_coral_fan,Dead Fire Coral Fan
+761,minecraft:dead_horn_coral_fan,Dead Horn Coral Fan
+762,minecraft:blue_ice,Blue Ice
+763,minecraft:conduit,Conduit
+764,minecraft:polished_granite_stairs,Polished Granite Stairs
+765,minecraft:smooth_red_sandstone_stairs,Smooth Red Sandstone Stairs
+766,minecraft:mossy_stone_brick_stairs,Mossy Stone Brick Stairs
+767,minecraft:polished_diorite_stairs,Polished Diorite Stairs
+768,minecraft:mossy_cobblestone_stairs,Mossy Cobblestone Stairs
+769,minecraft:end_stone_brick_stairs,End Stone Brick Stairs
+770,minecraft:stone_stairs,Stone Stairs
+771,minecraft:smooth_sandstone_stairs,Smooth Sandstone Stairs
+772,minecraft:smooth_quartz_stairs,Smooth Quartz Stairs
+773,minecraft:granite_stairs,Granite Stairs
+774,minecraft:andesite_stairs,Andesite Stairs
+775,minecraft:red_nether_brick_stairs,Red Nether Brick Stairs
+776,minecraft:polished_andesite_stairs,Polished Andesite Stairs
+777,minecraft:diorite_stairs,Diorite Stairs
+778,minecraft:cobbled_deepslate_stairs,Cobbled Deepslate Stairs
+779,minecraft:polished_deepslate_stairs,Polished Deepslate Stairs
+780,minecraft:deepslate_brick_stairs,Deepslate Brick Stairs
+781,minecraft:deepslate_tile_stairs,Deepslate Tile Stairs
+782,minecraft:polished_granite_slab,Polished Granite Slab
+783,minecraft:smooth_red_sandstone_slab,Smooth Red Sandstone Slab
+784,minecraft:mossy_stone_brick_slab,Mossy Stone Brick Slab
+785,minecraft:polished_diorite_slab,Polished Diorite Slab
+786,minecraft:mossy_cobblestone_slab,Mossy Cobblestone Slab
+787,minecraft:end_stone_brick_slab,End Stone Brick Slab
+788,minecraft:smooth_sandstone_slab,Smooth Sandstone Slab
+789,minecraft:smooth_quartz_slab,Smooth Quartz Slab
+790,minecraft:granite_slab,Granite Slab
+791,minecraft:andesite_slab,Andesite Slab
+792,minecraft:red_nether_brick_slab,Red Nether Brick Slab
+793,minecraft:polished_andesite_slab,Polished Andesite Slab
+794,minecraft:diorite_slab,Diorite Slab
+795,minecraft:cobbled_deepslate_slab,Cobbled Deepslate Slab
+796,minecraft:polished_deepslate_slab,Polished Deepslate Slab
+797,minecraft:deepslate_brick_slab,Deepslate Brick Slab
+798,minecraft:deepslate_tile_slab,Deepslate Tile Slab
+799,minecraft:scaffolding,Scaffolding
+800,minecraft:redstone,Redstone Dust
+801,minecraft:redstone_torch,Redstone Torch
+802,minecraft:redstone_block,Block of Redstone
+803,minecraft:repeater,Redstone Repeater
+804,minecraft:comparator,Redstone Comparator
+805,minecraft:piston,Piston
+806,minecraft:sticky_piston,Sticky Piston
+807,minecraft:slime_block,Slime Block
+808,minecraft:honey_block,Honey Block
+809,minecraft:observer,Observer
+810,minecraft:hopper,Hopper
+811,minecraft:dispenser,Dispenser
+812,minecraft:dropper,Dropper
+813,minecraft:lectern,Lectern
+814,minecraft:target,Target
+815,minecraft:lever,Lever
+816,minecraft:lightning_rod,Lightning Rod
+817,minecraft:exposed_lightning_rod,Exposed Lightning Rod
+818,minecraft:weathered_lightning_rod,Weathered Lightning Rod
+819,minecraft:oxidized_lightning_rod,Oxidized Lightning Rod
+820,minecraft:waxed_lightning_rod,Waxed Lightning Rod
+821,minecraft:waxed_exposed_lightning_rod,Waxed Exposed Lightning Rod
+822,minecraft:waxed_weathered_lightning_rod,Waxed Weathered Lightning Rod
+823,minecraft:waxed_oxidized_lightning_rod,Waxed Oxidized Lightning Rod
+824,minecraft:daylight_detector,Daylight Detector
+825,minecraft:sculk_sensor,Sculk Sensor
+826,minecraft:calibrated_sculk_sensor,Calibrated Sculk Sensor
+827,minecraft:tripwire_hook,Tripwire Hook
+828,minecraft:trapped_chest,Trapped Chest
+829,minecraft:tnt,TNT
+830,minecraft:redstone_lamp,Redstone Lamp
+831,minecraft:note_block,Note Block
+832,minecraft:stone_button,Stone Button
+833,minecraft:polished_blackstone_button,Polished Blackstone Button
+834,minecraft:oak_button,Oak Button
+835,minecraft:spruce_button,Spruce Button
+836,minecraft:birch_button,Birch Button
+837,minecraft:jungle_button,Jungle Button
+838,minecraft:acacia_button,Acacia Button
+839,minecraft:cherry_button,Cherry Button
+840,minecraft:dark_oak_button,Dark Oak Button
+841,minecraft:pale_oak_button,Pale Oak Button
+842,minecraft:mangrove_button,Mangrove Button
+843,minecraft:poplar_button,Poplar Button
+844,minecraft:bamboo_button,Bamboo Button
+845,minecraft:crimson_button,Crimson Button
+846,minecraft:warped_button,Warped Button
+847,minecraft:stone_pressure_plate,Stone Pressure Plate
+848,minecraft:polished_blackstone_pressure_plate,Polished Blackstone Pressure Plate
+849,minecraft:light_weighted_pressure_plate,Light Weighted Pressure Plate
+850,minecraft:heavy_weighted_pressure_plate,Heavy Weighted Pressure Plate
+851,minecraft:oak_pressure_plate,Oak Pressure Plate
+852,minecraft:spruce_pressure_plate,Spruce Pressure Plate
+853,minecraft:birch_pressure_plate,Birch Pressure Plate
+854,minecraft:jungle_pressure_plate,Jungle Pressure Plate
+855,minecraft:acacia_pressure_plate,Acacia Pressure Plate
+856,minecraft:cherry_pressure_plate,Cherry Pressure Plate
+857,minecraft:dark_oak_pressure_plate,Dark Oak Pressure Plate
+858,minecraft:pale_oak_pressure_plate,Pale Oak Pressure Plate
+859,minecraft:mangrove_pressure_plate,Mangrove Pressure Plate
+860,minecraft:poplar_pressure_plate,Poplar Pressure Plate
+861,minecraft:bamboo_pressure_plate,Bamboo Pressure Plate
+862,minecraft:crimson_pressure_plate,Crimson Pressure Plate
+863,minecraft:warped_pressure_plate,Warped Pressure Plate
+864,minecraft:iron_door,Iron Door
+865,minecraft:oak_door,Oak Door
+866,minecraft:spruce_door,Spruce Door
+867,minecraft:birch_door,Birch Door
+868,minecraft:jungle_door,Jungle Door
+869,minecraft:acacia_door,Acacia Door
+870,minecraft:cherry_door,Cherry Door
+871,minecraft:dark_oak_door,Dark Oak Door
+872,minecraft:pale_oak_door,Pale Oak Door
+873,minecraft:mangrove_door,Mangrove Door
+874,minecraft:poplar_door,Poplar Door
+875,minecraft:bamboo_door,Bamboo Door
+876,minecraft:crimson_door,Crimson Door
+877,minecraft:warped_door,Warped Door
+878,minecraft:copper_door,Copper Door
+879,minecraft:exposed_copper_door,Exposed Copper Door
+880,minecraft:weathered_copper_door,Weathered Copper Door
+881,minecraft:oxidized_copper_door,Oxidized Copper Door
+882,minecraft:waxed_copper_door,Waxed Copper Door
+883,minecraft:waxed_exposed_copper_door,Waxed Exposed Copper Door
+884,minecraft:waxed_weathered_copper_door,Waxed Weathered Copper Door
+885,minecraft:waxed_oxidized_copper_door,Waxed Oxidized Copper Door
+886,minecraft:iron_trapdoor,Iron Trapdoor
+887,minecraft:oak_trapdoor,Oak Trapdoor
+888,minecraft:spruce_trapdoor,Spruce Trapdoor
+889,minecraft:birch_trapdoor,Birch Trapdoor
+890,minecraft:jungle_trapdoor,Jungle Trapdoor
+891,minecraft:acacia_trapdoor,Acacia Trapdoor
+892,minecraft:cherry_trapdoor,Cherry Trapdoor
+893,minecraft:dark_oak_trapdoor,Dark Oak Trapdoor
+894,minecraft:pale_oak_trapdoor,Pale Oak Trapdoor
+895,minecraft:mangrove_trapdoor,Mangrove Trapdoor
+896,minecraft:poplar_trapdoor,Poplar Trapdoor
+897,minecraft:bamboo_trapdoor,Bamboo Trapdoor
+898,minecraft:crimson_trapdoor,Crimson Trapdoor
+899,minecraft:warped_trapdoor,Warped Trapdoor
+900,minecraft:copper_trapdoor,Copper Trapdoor
+901,minecraft:exposed_copper_trapdoor,Exposed Copper Trapdoor
+902,minecraft:weathered_copper_trapdoor,Weathered Copper Trapdoor
+903,minecraft:oxidized_copper_trapdoor,Oxidized Copper Trapdoor
+904,minecraft:waxed_copper_trapdoor,Waxed Copper Trapdoor
+905,minecraft:waxed_exposed_copper_trapdoor,Waxed Exposed Copper Trapdoor
+906,minecraft:waxed_weathered_copper_trapdoor,Waxed Weathered Copper Trapdoor
+907,minecraft:waxed_oxidized_copper_trapdoor,Waxed Oxidized Copper Trapdoor
+908,minecraft:oak_fence_gate,Oak Fence Gate
+909,minecraft:spruce_fence_gate,Spruce Fence Gate
+910,minecraft:birch_fence_gate,Birch Fence Gate
+911,minecraft:jungle_fence_gate,Jungle Fence Gate
+912,minecraft:acacia_fence_gate,Acacia Fence Gate
+913,minecraft:cherry_fence_gate,Cherry Fence Gate
+914,minecraft:dark_oak_fence_gate,Dark Oak Fence Gate
+915,minecraft:pale_oak_fence_gate,Pale Oak Fence Gate
+916,minecraft:mangrove_fence_gate,Mangrove Fence Gate
+917,minecraft:poplar_fence_gate,Poplar Fence Gate
+918,minecraft:bamboo_fence_gate,Bamboo Fence Gate
+919,minecraft:crimson_fence_gate,Crimson Fence Gate
+920,minecraft:warped_fence_gate,Warped Fence Gate
+921,minecraft:powered_rail,Powered Rail
+922,minecraft:detector_rail,Detector Rail
+923,minecraft:rail,Rail
+924,minecraft:activator_rail,Activator Rail
+925,minecraft:saddle,Saddle
+926,minecraft:white_harness,White Harness
+927,minecraft:orange_harness,Orange Harness
+928,minecraft:magenta_harness,Magenta Harness
+929,minecraft:light_blue_harness,Light Blue Harness
+930,minecraft:yellow_harness,Yellow Harness
+931,minecraft:lime_harness,Lime Harness
+932,minecraft:pink_harness,Pink Harness
+933,minecraft:gray_harness,Gray Harness
+934,minecraft:light_gray_harness,Light Gray Harness
+935,minecraft:cyan_harness,Cyan Harness
+936,minecraft:purple_harness,Purple Harness
+937,minecraft:blue_harness,Blue Harness
+938,minecraft:brown_harness,Brown Harness
+939,minecraft:green_harness,Green Harness
+940,minecraft:red_harness,Red Harness
+941,minecraft:black_harness,Black Harness
+942,minecraft:minecart,Minecart
+943,minecraft:chest_minecart,Minecart with Chest
+944,minecraft:furnace_minecart,Minecart with Furnace
+945,minecraft:tnt_minecart,Minecart with TNT
+946,minecraft:hopper_minecart,Minecart with Hopper
+947,minecraft:carrot_on_a_stick,Carrot on a Stick
+948,minecraft:warped_fungus_on_a_stick,Warped Fungus on a Stick
+949,minecraft:phantom_membrane,Phantom Membrane
+950,minecraft:elytra,Elytra
+951,minecraft:oak_boat,Oak Boat
+952,minecraft:oak_chest_boat,Oak Boat with Chest
+953,minecraft:spruce_boat,Spruce Boat
+954,minecraft:spruce_chest_boat,Spruce Boat with Chest
+955,minecraft:birch_boat,Birch Boat
+956,minecraft:birch_chest_boat,Birch Boat with Chest
+957,minecraft:jungle_boat,Jungle Boat
+958,minecraft:jungle_chest_boat,Jungle Boat with Chest
+959,minecraft:acacia_boat,Acacia Boat
+960,minecraft:acacia_chest_boat,Acacia Boat with Chest
+961,minecraft:cherry_boat,Cherry Boat
+962,minecraft:cherry_chest_boat,Cherry Boat with Chest
+963,minecraft:dark_oak_boat,Dark Oak Boat
+964,minecraft:dark_oak_chest_boat,Dark Oak Boat with Chest
+965,minecraft:pale_oak_boat,Pale Oak Boat
+966,minecraft:pale_oak_chest_boat,Pale Oak Boat with Chest
+967,minecraft:mangrove_boat,Mangrove Boat
+968,minecraft:mangrove_chest_boat,Mangrove Boat with Chest
+969,minecraft:poplar_boat,Poplar Boat
+970,minecraft:poplar_chest_boat,Poplar Boat with Chest
+971,minecraft:bamboo_raft,Bamboo Raft
+972,minecraft:bamboo_chest_raft,Bamboo Raft with Chest
+973,minecraft:turtle_helmet,Turtle Shell
+974,minecraft:turtle_scute,Turtle Scute
+975,minecraft:armadillo_scute,Armadillo Scute
+976,minecraft:wolf_armor,Wolf Armor
+977,minecraft:flint_and_steel,Flint and Steel
+978,minecraft:bowl,Bowl
+979,minecraft:apple,Apple
+980,minecraft:bow,Bow
+981,minecraft:arrow,Arrow
+982,minecraft:coal,Coal
+983,minecraft:charcoal,Charcoal
+984,minecraft:diamond,Diamond
+985,minecraft:emerald,Emerald
+986,minecraft:lapis_lazuli,Lapis Lazuli
+987,minecraft:quartz,Nether Quartz
+988,minecraft:amethyst_shard,Amethyst Shard
+989,minecraft:raw_iron,Raw Iron
+990,minecraft:iron_ingot,Iron Ingot
+991,minecraft:raw_copper,Raw Copper
+992,minecraft:copper_ingot,Copper Ingot
+993,minecraft:raw_gold,Raw Gold
+994,minecraft:gold_ingot,Gold Ingot
+995,minecraft:netherite_ingot,Netherite Ingot
+996,minecraft:netherite_scrap,Netherite Scrap
+997,minecraft:wooden_sword,Wooden Sword
+998,minecraft:wooden_shovel,Wooden Shovel
+999,minecraft:wooden_pickaxe,Wooden Pickaxe
+1000,minecraft:wooden_axe,Wooden Axe
+1001,minecraft:wooden_hoe,Wooden Hoe
+1002,minecraft:copper_sword,Copper Sword
+1003,minecraft:copper_shovel,Copper Shovel
+1004,minecraft:copper_pickaxe,Copper Pickaxe
+1005,minecraft:copper_axe,Copper Axe
+1006,minecraft:copper_hoe,Copper Hoe
+1007,minecraft:stone_sword,Stone Sword
+1008,minecraft:stone_shovel,Stone Shovel
+1009,minecraft:stone_pickaxe,Stone Pickaxe
+1010,minecraft:stone_axe,Stone Axe
+1011,minecraft:stone_hoe,Stone Hoe
+1012,minecraft:golden_sword,Golden Sword
+1013,minecraft:golden_shovel,Golden Shovel
+1014,minecraft:golden_pickaxe,Golden Pickaxe
+1015,minecraft:golden_axe,Golden Axe
+1016,minecraft:golden_hoe,Golden Hoe
+1017,minecraft:iron_sword,Iron Sword
+1018,minecraft:iron_shovel,Iron Shovel
+1019,minecraft:iron_pickaxe,Iron Pickaxe
+1020,minecraft:iron_axe,Iron Axe
+1021,minecraft:iron_hoe,Iron Hoe
+1022,minecraft:diamond_sword,Diamond Sword
+1023,minecraft:diamond_shovel,Diamond Shovel
+1024,minecraft:diamond_pickaxe,Diamond Pickaxe
+1025,minecraft:diamond_axe,Diamond Axe
+1026,minecraft:diamond_hoe,Diamond Hoe
+1027,minecraft:netherite_sword,Netherite Sword
+1028,minecraft:netherite_shovel,Netherite Shovel
+1029,minecraft:netherite_pickaxe,Netherite Pickaxe
+1030,minecraft:netherite_axe,Netherite Axe
+1031,minecraft:netherite_hoe,Netherite Hoe
+1032,minecraft:stick,Stick
+1033,minecraft:mushroom_stew,Mushroom Stew
+1034,minecraft:string,String
+1035,minecraft:feather,Feather
+1036,minecraft:gunpowder,Gunpowder
+1037,minecraft:wheat_seeds,Wheat Seeds
+1038,minecraft:wheat,Wheat
+1039,minecraft:bread,Bread
+1040,minecraft:leather_helmet,Leather Cap
+1041,minecraft:leather_chestplate,Leather Tunic
+1042,minecraft:leather_leggings,Leather Pants
+1043,minecraft:leather_boots,Leather Boots
+1044,minecraft:copper_helmet,Copper Helmet
+1045,minecraft:copper_chestplate,Copper Chestplate
+1046,minecraft:copper_leggings,Copper Leggings
+1047,minecraft:copper_boots,Copper Boots
+1048,minecraft:chainmail_helmet,Chainmail Helmet
+1049,minecraft:chainmail_chestplate,Chainmail Chestplate
+1050,minecraft:chainmail_leggings,Chainmail Leggings
+1051,minecraft:chainmail_boots,Chainmail Boots
+1052,minecraft:iron_helmet,Iron Helmet
+1053,minecraft:iron_chestplate,Iron Chestplate
+1054,minecraft:iron_leggings,Iron Leggings
+1055,minecraft:iron_boots,Iron Boots
+1056,minecraft:diamond_helmet,Diamond Helmet
+1057,minecraft:diamond_chestplate,Diamond Chestplate
+1058,minecraft:diamond_leggings,Diamond Leggings
+1059,minecraft:diamond_boots,Diamond Boots
+1060,minecraft:golden_helmet,Golden Helmet
+1061,minecraft:golden_chestplate,Golden Chestplate
+1062,minecraft:golden_leggings,Golden Leggings
+1063,minecraft:golden_boots,Golden Boots
+1064,minecraft:netherite_helmet,Netherite Helmet
+1065,minecraft:netherite_chestplate,Netherite Chestplate
+1066,minecraft:netherite_leggings,Netherite Leggings
+1067,minecraft:netherite_boots,Netherite Boots
+1068,minecraft:flint,Flint
+1069,minecraft:porkchop,Raw Porkchop
+1070,minecraft:cooked_porkchop,Cooked Porkchop
+1071,minecraft:painting,Painting
+1072,minecraft:golden_apple,Golden Apple
+1073,minecraft:enchanted_golden_apple,Enchanted Golden Apple
+1074,minecraft:oak_sign,Oak Sign
+1075,minecraft:spruce_sign,Spruce Sign
+1076,minecraft:birch_sign,Birch Sign
+1077,minecraft:jungle_sign,Jungle Sign
+1078,minecraft:acacia_sign,Acacia Sign
+1079,minecraft:cherry_sign,Cherry Sign
+1080,minecraft:dark_oak_sign,Dark Oak Sign
+1081,minecraft:pale_oak_sign,Pale Oak Sign
+1082,minecraft:mangrove_sign,Mangrove Sign
+1083,minecraft:poplar_sign,Poplar Sign
+1084,minecraft:bamboo_sign,Bamboo Sign
+1085,minecraft:crimson_sign,Crimson Sign
+1086,minecraft:warped_sign,Warped Sign
+1087,minecraft:oak_hanging_sign,Oak Hanging Sign
+1088,minecraft:spruce_hanging_sign,Spruce Hanging Sign
+1089,minecraft:birch_hanging_sign,Birch Hanging Sign
+1090,minecraft:jungle_hanging_sign,Jungle Hanging Sign
+1091,minecraft:acacia_hanging_sign,Acacia Hanging Sign
+1092,minecraft:cherry_hanging_sign,Cherry Hanging Sign
+1093,minecraft:dark_oak_hanging_sign,Dark Oak Hanging Sign
+1094,minecraft:pale_oak_hanging_sign,Pale Oak Hanging Sign
+1095,minecraft:mangrove_hanging_sign,Mangrove Hanging Sign
+1096,minecraft:poplar_hanging_sign,Poplar Hanging Sign
+1097,minecraft:bamboo_hanging_sign,Bamboo Hanging Sign
+1098,minecraft:crimson_hanging_sign,Crimson Hanging Sign
+1099,minecraft:warped_hanging_sign,Warped Hanging Sign
+1100,minecraft:bucket,Bucket
+1101,minecraft:water_bucket,Water Bucket
+1102,minecraft:lava_bucket,Lava Bucket
+1103,minecraft:powder_snow_bucket,Powder Snow Bucket
+1104,minecraft:snowball,Snowball
+1105,minecraft:leather,Leather
+1106,minecraft:milk_bucket,Milk Bucket
+1107,minecraft:pufferfish_bucket,Bucket of Pufferfish
+1108,minecraft:salmon_bucket,Bucket of Salmon
+1109,minecraft:cod_bucket,Bucket of Cod
+1110,minecraft:tropical_fish_bucket,Bucket of Tropical Fish
+1111,minecraft:axolotl_bucket,Bucket of Axolotl
+1112,minecraft:sulfur_cube_bucket,Bucket of Sulfur Cube
+1113,minecraft:tadpole_bucket,Bucket of Tadpole
+1114,minecraft:brick,Brick
+1115,minecraft:clay_ball,Clay Ball
+1116,minecraft:dried_kelp_block,Dried Kelp Block
+1117,minecraft:paper,Paper
+1118,minecraft:book,Book
+1119,minecraft:slime_ball,Slimeball
+1120,minecraft:egg,Egg
+1121,minecraft:blue_egg,Blue Egg
+1122,minecraft:brown_egg,Brown Egg
+1123,minecraft:compass,Compass
+1124,minecraft:recovery_compass,Recovery Compass
+1125,minecraft:bundle,Bundle
+1126,minecraft:white_bundle,White Bundle
+1127,minecraft:orange_bundle,Orange Bundle
+1128,minecraft:magenta_bundle,Magenta Bundle
+1129,minecraft:light_blue_bundle,Light Blue Bundle
+1130,minecraft:yellow_bundle,Yellow Bundle
+1131,minecraft:lime_bundle,Lime Bundle
+1132,minecraft:pink_bundle,Pink Bundle
+1133,minecraft:gray_bundle,Gray Bundle
+1134,minecraft:light_gray_bundle,Light Gray Bundle
+1135,minecraft:cyan_bundle,Cyan Bundle
+1136,minecraft:purple_bundle,Purple Bundle
+1137,minecraft:blue_bundle,Blue Bundle
+1138,minecraft:brown_bundle,Brown Bundle
+1139,minecraft:green_bundle,Green Bundle
+1140,minecraft:red_bundle,Red Bundle
+1141,minecraft:black_bundle,Black Bundle
+1142,minecraft:white_cushion,White Cushion
+1143,minecraft:orange_cushion,Orange Cushion
+1144,minecraft:magenta_cushion,Magenta Cushion
+1145,minecraft:light_blue_cushion,Light Blue Cushion
+1146,minecraft:yellow_cushion,Yellow Cushion
+1147,minecraft:lime_cushion,Lime Cushion
+1148,minecraft:pink_cushion,Pink Cushion
+1149,minecraft:gray_cushion,Gray Cushion
+1150,minecraft:light_gray_cushion,Light Gray Cushion
+1151,minecraft:cyan_cushion,Cyan Cushion
+1152,minecraft:purple_cushion,Purple Cushion
+1153,minecraft:blue_cushion,Blue Cushion
+1154,minecraft:brown_cushion,Brown Cushion
+1155,minecraft:green_cushion,Green Cushion
+1156,minecraft:red_cushion,Red Cushion
+1157,minecraft:black_cushion,Black Cushion
+1158,minecraft:fishing_rod,Fishing Rod
+1159,minecraft:clock,Clock
+1160,minecraft:spyglass,Spyglass
+1161,minecraft:glowstone_dust,Glowstone Dust
+1162,minecraft:cod,Raw Cod
+1163,minecraft:salmon,Raw Salmon
+1164,minecraft:tropical_fish,Tropical Fish
+1165,minecraft:pufferfish,Pufferfish
+1166,minecraft:cooked_cod,Cooked Cod
+1167,minecraft:cooked_salmon,Cooked Salmon
+1168,minecraft:ink_sac,Ink Sac
+1169,minecraft:glow_ink_sac,Glow Ink Sac
+1170,minecraft:cocoa_beans,Cocoa Beans
+1171,minecraft:white_dye,White Dye
+1172,minecraft:orange_dye,Orange Dye
+1173,minecraft:magenta_dye,Magenta Dye
+1174,minecraft:light_blue_dye,Light Blue Dye
+1175,minecraft:yellow_dye,Yellow Dye
+1176,minecraft:lime_dye,Lime Dye
+1177,minecraft:pink_dye,Pink Dye
+1178,minecraft:gray_dye,Gray Dye
+1179,minecraft:light_gray_dye,Light Gray Dye
+1180,minecraft:cyan_dye,Cyan Dye
+1181,minecraft:purple_dye,Purple Dye
+1182,minecraft:blue_dye,Blue Dye
+1183,minecraft:brown_dye,Brown Dye
+1184,minecraft:green_dye,Green Dye
+1185,minecraft:red_dye,Red Dye
+1186,minecraft:black_dye,Black Dye
+1187,minecraft:bone_meal,Bone Meal
+1188,minecraft:bone,Bone
+1189,minecraft:sugar,Sugar
+1190,minecraft:cake,Cake
+1191,minecraft:white_bed,White Bed
+1192,minecraft:orange_bed,Orange Bed
+1193,minecraft:magenta_bed,Magenta Bed
+1194,minecraft:light_blue_bed,Light Blue Bed
+1195,minecraft:yellow_bed,Yellow Bed
+1196,minecraft:lime_bed,Lime Bed
+1197,minecraft:pink_bed,Pink Bed
+1198,minecraft:gray_bed,Gray Bed
+1199,minecraft:light_gray_bed,Light Gray Bed
+1200,minecraft:cyan_bed,Cyan Bed
+1201,minecraft:purple_bed,Purple Bed
+1202,minecraft:blue_bed,Blue Bed
+1203,minecraft:brown_bed,Brown Bed
+1204,minecraft:green_bed,Green Bed
+1205,minecraft:red_bed,Red Bed
+1206,minecraft:black_bed,Black Bed
+1207,minecraft:straw_bed,Straw Bed
+1208,minecraft:cookie,Cookie
+1209,minecraft:crafter,Crafter
+1210,minecraft:filled_map,Map
+1211,minecraft:ocean_monument_map,Ocean Monument Map
+1212,minecraft:woodland_mansion_map,Woodland Mansion Map
+1213,minecraft:buried_trial_chambers_map,Buried Trial Chambers Map
+1214,minecraft:jungle_pyramid_map,Jungle Pyramid Map
+1215,minecraft:swamp_hut_map,Swamp Hut Map
+1216,minecraft:desert_village_map,Desert Village Map
+1217,minecraft:plains_village_map,Plains Village Map
+1218,minecraft:savanna_village_map,Savanna Village Map
+1219,minecraft:snowy_village_map,Snowy Village Map
+1220,minecraft:taiga_village_map,Taiga Village Map
+1221,minecraft:buried_treasure_map,Buried Treasure Map
+1222,minecraft:buried_ancient_city_map,Buried Ancient City Map
+1223,minecraft:buried_mineshaft_map,Buried Mineshaft Map
+1224,minecraft:desert_pyramid_map,Desert Pyramid Map
+1225,minecraft:abandoned_camp_map,Abandoned Camp Map
+1226,minecraft:warm_ocean_ruins_map,Warm Ocean Ruins Map
+1227,minecraft:shears,Shears
+1228,minecraft:melon_slice,Melon Slice
+1229,minecraft:dried_kelp,Dried Kelp
+1230,minecraft:pumpkin_seeds,Pumpkin Seeds
+1231,minecraft:melon_seeds,Melon Seeds
+1232,minecraft:beef,Raw Beef
+1233,minecraft:cooked_beef,Steak
+1234,minecraft:chicken,Raw Chicken
+1235,minecraft:cooked_chicken,Cooked Chicken
+1236,minecraft:rotten_flesh,Rotten Flesh
+1237,minecraft:ender_pearl,Ender Pearl
+1238,minecraft:blaze_rod,Blaze Rod
+1239,minecraft:ghast_tear,Ghast Tear
+1240,minecraft:gold_nugget,Gold Nugget
+1241,minecraft:nether_wart,Nether Wart
+1242,minecraft:glass_bottle,Glass Bottle
+1243,minecraft:potion,Potion
+1244,minecraft:spider_eye,Spider Eye
+1245,minecraft:fermented_spider_eye,Fermented Spider Eye
+1246,minecraft:blaze_powder,Blaze Powder
+1247,minecraft:magma_cream,Magma Cream
+1248,minecraft:brewing_stand,Brewing Stand
+1249,minecraft:cauldron,Cauldron
+1250,minecraft:ender_eye,Eye of Ender
+1251,minecraft:glistering_melon_slice,Glistering Melon Slice
+1252,minecraft:experience_bottle,Bottle o' Enchanting
+1253,minecraft:fire_charge,Fire Charge
+1254,minecraft:wind_charge,Wind Charge
+1255,minecraft:writable_book,Book and Quill
+1256,minecraft:written_book,Written Book
+1257,minecraft:breeze_rod,Breeze Rod
+1258,minecraft:mace,Mace
+1259,minecraft:item_frame,Item Frame
+1260,minecraft:glow_item_frame,Glow Item Frame
+1261,minecraft:flower_pot,Flower Pot
+1262,minecraft:carrot,Carrot
+1263,minecraft:potato,Potato
+1264,minecraft:baked_potato,Baked Potato
+1265,minecraft:poisonous_potato,Poisonous Potato
+1266,minecraft:map,Empty Map
+1267,minecraft:golden_carrot,Golden Carrot
+1268,minecraft:skeleton_skull,Skeleton Skull
+1269,minecraft:wither_skeleton_skull,Wither Skeleton Skull
+1270,minecraft:zombie_head,Zombie Head
+1271,minecraft:creeper_head,Creeper Head
+1272,minecraft:dragon_head,Dragon Head
+1273,minecraft:piglin_head,Piglin Head
+1274,minecraft:nether_star,Nether Star
+1275,minecraft:pumpkin_pie,Pumpkin Pie
+1276,minecraft:firework_rocket,Firework Rocket
+1277,minecraft:firework_star,Firework Star
+1278,minecraft:enchanted_book,Enchanted Book
+1279,minecraft:nether_brick,Nether Brick
+1280,minecraft:resin_brick,Resin Brick
+1281,minecraft:prismarine_shard,Prismarine Shard
+1282,minecraft:prismarine_crystals,Prismarine Crystals
+1283,minecraft:rabbit,Raw Rabbit
+1284,minecraft:cooked_rabbit,Cooked Rabbit
+1285,minecraft:rabbit_stew,Rabbit Stew
+1286,minecraft:rabbit_foot,Rabbit's Foot
+1287,minecraft:rabbit_hide,Rabbit Hide
+1288,minecraft:armor_stand,Armor Stand
+1289,minecraft:copper_horse_armor,Copper Horse Armor
+1290,minecraft:iron_horse_armor,Iron Horse Armor
+1291,minecraft:golden_horse_armor,Golden Horse Armor
+1292,minecraft:diamond_horse_armor,Diamond Horse Armor
+1293,minecraft:netherite_horse_armor,Netherite Horse Armor
+1294,minecraft:leather_horse_armor,Leather Horse Armor
+1295,minecraft:lead,Lead
+1296,minecraft:name_tag,Name Tag
+1297,minecraft:mutton,Raw Mutton
+1298,minecraft:cooked_mutton,Cooked Mutton
+1299,minecraft:white_banner,White Banner
+1300,minecraft:orange_banner,Orange Banner
+1301,minecraft:magenta_banner,Magenta Banner
+1302,minecraft:light_blue_banner,Light Blue Banner
+1303,minecraft:yellow_banner,Yellow Banner
+1304,minecraft:lime_banner,Lime Banner
+1305,minecraft:pink_banner,Pink Banner
+1306,minecraft:gray_banner,Gray Banner
+1307,minecraft:light_gray_banner,Light Gray Banner
+1308,minecraft:cyan_banner,Cyan Banner
+1309,minecraft:purple_banner,Purple Banner
+1310,minecraft:blue_banner,Blue Banner
+1311,minecraft:brown_banner,Brown Banner
+1312,minecraft:green_banner,Green Banner
+1313,minecraft:red_banner,Red Banner
+1314,minecraft:black_banner,Black Banner
+1315,minecraft:end_crystal,End Crystal
+1316,minecraft:chorus_fruit,Chorus Fruit
+1317,minecraft:popped_chorus_fruit,Popped Chorus Fruit
+1318,minecraft:torchflower_seeds,Torchflower Seeds
+1319,minecraft:pitcher_pod,Pitcher Pod
+1320,minecraft:beetroot,Beetroot
+1321,minecraft:beetroot_seeds,Beetroot Seeds
+1322,minecraft:beetroot_soup,Beetroot Soup
+1323,minecraft:dragon_breath,Dragon's Breath
+1324,minecraft:splash_potion,Splash Potion
+1325,minecraft:spectral_arrow,Spectral Arrow
+1326,minecraft:tipped_arrow,Tipped Arrow
+1327,minecraft:lingering_potion,Lingering Potion
+1328,minecraft:shield,Shield
+1329,minecraft:wooden_spear,Wooden Spear
+1330,minecraft:stone_spear,Stone Spear
+1331,minecraft:copper_spear,Copper Spear
+1332,minecraft:iron_spear,Iron Spear
+1333,minecraft:golden_spear,Golden Spear
+1334,minecraft:diamond_spear,Diamond Spear
+1335,minecraft:netherite_spear,Netherite Spear
+1336,minecraft:totem_of_undying,Totem of Undying
+1337,minecraft:shulker_shell,Shulker Shell
+1338,minecraft:iron_nugget,Iron Nugget
+1339,minecraft:copper_nugget,Copper Nugget
+1340,minecraft:music_disc_13,Music Disc
+1341,minecraft:music_disc_cat,Music Disc
+1342,minecraft:music_disc_blocks,Music Disc
+1343,minecraft:music_disc_bounce,Music Disc
+1344,minecraft:music_disc_chirp,Music Disc
+1345,minecraft:music_disc_creator,Music Disc
+1346,minecraft:music_disc_creator_music_box,Music Disc
+1347,minecraft:music_disc_far,Music Disc
+1348,minecraft:music_disc_lava_chicken,Music Disc
+1349,minecraft:music_disc_mall,Music Disc
+1350,minecraft:music_disc_mellohi,Music Disc
+1351,minecraft:music_disc_stal,Music Disc
+1352,minecraft:music_disc_strad,Music Disc
+1353,minecraft:music_disc_ward,Music Disc
+1354,minecraft:music_disc_11,Music Disc
+1355,minecraft:music_disc_wait,Music Disc
+1356,minecraft:music_disc_otherside,Music Disc
+1357,minecraft:music_disc_relic,Music Disc
+1358,minecraft:music_disc_5,Music Disc
+1359,minecraft:music_disc_pigstep,Music Disc
+1360,minecraft:music_disc_precipice,Music Disc
+1361,minecraft:music_disc_tears,Music Disc
+1362,minecraft:disc_fragment_5,Disc Fragment
+1363,minecraft:trident,Trident
+1364,minecraft:nautilus_shell,Nautilus Shell
+1365,minecraft:iron_nautilus_armor,Iron Nautilus Armor
+1366,minecraft:golden_nautilus_armor,Golden Nautilus Armor
+1367,minecraft:diamond_nautilus_armor,Diamond Nautilus Armor
+1368,minecraft:netherite_nautilus_armor,Netherite Nautilus Armor
+1369,minecraft:copper_nautilus_armor,Copper Nautilus Armor
+1370,minecraft:heart_of_the_sea,Heart of the Sea
+1371,minecraft:crossbow,Crossbow
+1372,minecraft:suspicious_stew,Suspicious Stew
+1373,minecraft:loom,Loom
+1374,minecraft:flower_banner_pattern,Banner Pattern
+1375,minecraft:creeper_banner_pattern,Banner Pattern
+1376,minecraft:skull_banner_pattern,Banner Pattern
+1377,minecraft:mojang_banner_pattern,Banner Pattern
+1378,minecraft:globe_banner_pattern,Banner Pattern
+1379,minecraft:piglin_banner_pattern,Banner Pattern
+1380,minecraft:flow_banner_pattern,Banner Pattern
+1381,minecraft:guster_banner_pattern,Banner Pattern
+1382,minecraft:field_masoned_banner_pattern,Field Masoned Banner Pattern
+1383,minecraft:bordure_indented_banner_pattern,Bordure Indented Banner Pattern
+1384,minecraft:goat_horn,Goat Horn
+1385,minecraft:composter,Composter
+1386,minecraft:barrel,Barrel
+1387,minecraft:smoker,Smoker
+1388,minecraft:blast_furnace,Blast Furnace
+1389,minecraft:cartography_table,Cartography Table
+1390,minecraft:fletching_table,Fletching Table
+1391,minecraft:grindstone,Grindstone
+1392,minecraft:smithing_table,Smithing Table
+1393,minecraft:stonecutter,Stonecutter
+1394,minecraft:bell,Bell
+1395,minecraft:lantern,Lantern
+1396,minecraft:soul_lantern,Soul Lantern
+1397,minecraft:copper_lantern,Copper Lantern
+1398,minecraft:exposed_copper_lantern,Exposed Copper Lantern
+1399,minecraft:weathered_copper_lantern,Weathered Copper Lantern
+1400,minecraft:oxidized_copper_lantern,Oxidized Copper Lantern
+1401,minecraft:waxed_copper_lantern,Waxed Copper Lantern
+1402,minecraft:waxed_exposed_copper_lantern,Waxed Exposed Copper Lantern
+1403,minecraft:waxed_weathered_copper_lantern,Waxed Weathered Copper Lantern
+1404,minecraft:waxed_oxidized_copper_lantern,Waxed Oxidized Copper Lantern
+1405,minecraft:sweet_berries,Sweet Berries
+1406,minecraft:glow_berries,Glow Berries
+1407,minecraft:campfire,Campfire
+1408,minecraft:soul_campfire,Soul Campfire
+1409,minecraft:shroomlight,Shroomlight
+1410,minecraft:honeycomb,Honeycomb
+1411,minecraft:bee_nest,Bee Nest
+1412,minecraft:beehive,Beehive
+1413,minecraft:honey_bottle,Honey Bottle
+1414,minecraft:honeycomb_block,Honeycomb Block
+1415,minecraft:lodestone,Lodestone
+1416,minecraft:crying_obsidian,Crying Obsidian
+1417,minecraft:blackstone,Blackstone
+1418,minecraft:blackstone_slab,Blackstone Slab
+1419,minecraft:blackstone_stairs,Blackstone Stairs
+1420,minecraft:gilded_blackstone,Gilded Blackstone
+1421,minecraft:polished_blackstone,Polished Blackstone
+1422,minecraft:polished_blackstone_slab,Polished Blackstone Slab
+1423,minecraft:polished_blackstone_stairs,Polished Blackstone Stairs
+1424,minecraft:chiseled_polished_blackstone,Chiseled Polished Blackstone
+1425,minecraft:polished_blackstone_bricks,Polished Blackstone Bricks
+1426,minecraft:polished_blackstone_brick_slab,Polished Blackstone Brick Slab
+1427,minecraft:polished_blackstone_brick_stairs,Polished Blackstone Brick Stairs
+1428,minecraft:cracked_polished_blackstone_bricks,Cracked Polished Blackstone Bricks
+1429,minecraft:respawn_anchor,Respawn Anchor
+1430,minecraft:candle,Candle
+1431,minecraft:white_candle,White Candle
+1432,minecraft:orange_candle,Orange Candle
+1433,minecraft:magenta_candle,Magenta Candle
+1434,minecraft:light_blue_candle,Light Blue Candle
+1435,minecraft:yellow_candle,Yellow Candle
+1436,minecraft:lime_candle,Lime Candle
+1437,minecraft:pink_candle,Pink Candle
+1438,minecraft:gray_candle,Gray Candle
+1439,minecraft:light_gray_candle,Light Gray Candle
+1440,minecraft:cyan_candle,Cyan Candle
+1441,minecraft:purple_candle,Purple Candle
+1442,minecraft:blue_candle,Blue Candle
+1443,minecraft:brown_candle,Brown Candle
+1444,minecraft:green_candle,Green Candle
+1445,minecraft:red_candle,Red Candle
+1446,minecraft:black_candle,Black Candle
+1447,minecraft:small_amethyst_bud,Small Amethyst Bud
+1448,minecraft:medium_amethyst_bud,Medium Amethyst Bud
+1449,minecraft:large_amethyst_bud,Large Amethyst Bud
+1450,minecraft:amethyst_cluster,Amethyst Cluster
+1451,minecraft:pointed_dripstone,Pointed Dripstone
+1452,minecraft:sulfur_spike,Sulfur Spike
+1453,minecraft:ochre_froglight,Ochre Froglight
+1454,minecraft:verdant_froglight,Verdant Froglight
+1455,minecraft:pearlescent_froglight,Pearlescent Froglight
+1456,minecraft:echo_shard,Echo Shard
+1457,minecraft:brush,Brush
+1458,minecraft:netherite_upgrade_smithing_template,Smithing Template
+1459,minecraft:sentry_armor_trim_smithing_template,Smithing Template
+1460,minecraft:dune_armor_trim_smithing_template,Smithing Template
+1461,minecraft:coast_armor_trim_smithing_template,Smithing Template
+1462,minecraft:wild_armor_trim_smithing_template,Smithing Template
+1463,minecraft:ward_armor_trim_smithing_template,Smithing Template
+1464,minecraft:eye_armor_trim_smithing_template,Smithing Template
+1465,minecraft:vex_armor_trim_smithing_template,Smithing Template
+1466,minecraft:tide_armor_trim_smithing_template,Smithing Template
+1467,minecraft:snout_armor_trim_smithing_template,Smithing Template
+1468,minecraft:rib_armor_trim_smithing_template,Smithing Template
+1469,minecraft:spire_armor_trim_smithing_template,Smithing Template
+1470,minecraft:wayfinder_armor_trim_smithing_template,Smithing Template
+1471,minecraft:shaper_armor_trim_smithing_template,Smithing Template
+1472,minecraft:silence_armor_trim_smithing_template,Smithing Template
+1473,minecraft:raiser_armor_trim_smithing_template,Smithing Template
+1474,minecraft:host_armor_trim_smithing_template,Smithing Template
+1475,minecraft:flow_armor_trim_smithing_template,Smithing Template
+1476,minecraft:bolt_armor_trim_smithing_template,Smithing Template
+1477,minecraft:angler_pottery_sherd,Angler Pottery Sherd
+1478,minecraft:archer_pottery_sherd,Archer Pottery Sherd
+1479,minecraft:arms_up_pottery_sherd,Arms Up Pottery Sherd
+1480,minecraft:blade_pottery_sherd,Blade Pottery Sherd
+1481,minecraft:brewer_pottery_sherd,Brewer Pottery Sherd
+1482,minecraft:burn_pottery_sherd,Burn Pottery Sherd
+1483,minecraft:danger_pottery_sherd,Danger Pottery Sherd
+1484,minecraft:explorer_pottery_sherd,Explorer Pottery Sherd
+1485,minecraft:flow_pottery_sherd,Flow Pottery Sherd
+1486,minecraft:friend_pottery_sherd,Friend Pottery Sherd
+1487,minecraft:guster_pottery_sherd,Guster Pottery Sherd
+1488,minecraft:heart_pottery_sherd,Heart Pottery Sherd
+1489,minecraft:heartbreak_pottery_sherd,Heartbreak Pottery Sherd
+1490,minecraft:howl_pottery_sherd,Howl Pottery Sherd
+1491,minecraft:miner_pottery_sherd,Miner Pottery Sherd
+1492,minecraft:mourner_pottery_sherd,Mourner Pottery Sherd
+1493,minecraft:plenty_pottery_sherd,Plenty Pottery Sherd
+1494,minecraft:prize_pottery_sherd,Prize Pottery Sherd
+1495,minecraft:scrape_pottery_sherd,Scrape Pottery Sherd
+1496,minecraft:sheaf_pottery_sherd,Sheaf Pottery Sherd
+1497,minecraft:shelter_pottery_sherd,Shelter Pottery Sherd
+1498,minecraft:skull_pottery_sherd,Skull Pottery Sherd
+1499,minecraft:snort_pottery_sherd,Snort Pottery Sherd
+1500,minecraft:copper_grate,Copper Grate
+1501,minecraft:exposed_copper_grate,Exposed Copper Grate
+1502,minecraft:weathered_copper_grate,Weathered Copper Grate
+1503,minecraft:oxidized_copper_grate,Oxidized Copper Grate
+1504,minecraft:waxed_copper_grate,Waxed Copper Grate
+1505,minecraft:waxed_exposed_copper_grate,Waxed Exposed Copper Grate
+1506,minecraft:waxed_weathered_copper_grate,Waxed Weathered Copper Grate
+1507,minecraft:waxed_oxidized_copper_grate,Waxed Oxidized Copper Grate
+1508,minecraft:copper_bulb,Copper Bulb
+1509,minecraft:exposed_copper_bulb,Exposed Copper Bulb
+1510,minecraft:weathered_copper_bulb,Weathered Copper Bulb
+1511,minecraft:oxidized_copper_bulb,Oxidized Copper Bulb
+1512,minecraft:waxed_copper_bulb,Waxed Copper Bulb
+1513,minecraft:waxed_exposed_copper_bulb,Waxed Exposed Copper Bulb
+1514,minecraft:waxed_weathered_copper_bulb,Waxed Weathered Copper Bulb
+1515,minecraft:waxed_oxidized_copper_bulb,Waxed Oxidized Copper Bulb
+1516,minecraft:copper_chest,Copper Chest
+1517,minecraft:exposed_copper_chest,Exposed Copper Chest
+1518,minecraft:weathered_copper_chest,Weathered Copper Chest
+1519,minecraft:oxidized_copper_chest,Oxidized Copper Chest
+1520,minecraft:waxed_copper_chest,Waxed Copper Chest
+1521,minecraft:waxed_exposed_copper_chest,Waxed Exposed Copper Chest
+1522,minecraft:waxed_weathered_copper_chest,Waxed Weathered Copper Chest
+1523,minecraft:waxed_oxidized_copper_chest,Waxed Oxidized Copper Chest
+1524,minecraft:copper_golem_statue,Copper Golem Statue
+1525,minecraft:exposed_copper_golem_statue,Exposed Copper Golem Statue
+1526,minecraft:weathered_copper_golem_statue,Weathered Copper Golem Statue
+1527,minecraft:oxidized_copper_golem_statue,Oxidized Copper Golem Statue
+1528,minecraft:waxed_copper_golem_statue,Waxed Copper Golem Statue
+1529,minecraft:waxed_exposed_copper_golem_statue,Waxed Exposed Copper Golem Statue
+1530,minecraft:waxed_weathered_copper_golem_statue,Waxed Weathered Copper Golem Statue
+1531,minecraft:waxed_oxidized_copper_golem_statue,Waxed Oxidized Copper Golem Statue
+1532,minecraft:trial_key,Trial Key
+1533,minecraft:ominous_trial_key,Ominous Trial Key
+1534,minecraft:ominous_bottle,Ominous Bottle

@@ -1,0 +1,1 @@
+$tellraw @a[tag=museum.caller] [{"text":"  - 모서리 ","color":"gray"},{"text":"$(x) $(y) $(z)","color":"aqua","underlined":true,"click_event":{"action":"suggest_command","command":"/tp @s $(x) $(y) $(z)"}},{"text":"  크기 $(sx)×$(sz), 높이 $(sy)","color":"gray"}]

@@ -1,0 +1,95 @@
+{
+  "type": "minecraft:multi_action",
+  "title": {
+    "text": "Complete Collection",
+    "color": "gold"
+  },
+  "external_title": {
+    "text": "Complete Collection"
+  },
+  "body": {
+    "type": "minecraft:plain_message",
+    "contents": {
+      "text": "보고 싶은 항목을 고르세요. (채팅에 /trigger museum 을 입력해도 열립니다)",
+      "color": "gray"
+    },
+    "width": 300
+  },
+  "actions": [
+    {
+      "label": "진행 현황",
+      "action": {
+        "type": "run_command",
+        "command": "/trigger museum set 1"
+      }
+    },
+    {
+      "label": "세부 진행도",
+      "action": {
+        "type": "run_command",
+        "command": "/trigger museum set 2"
+      }
+    },
+    {
+      "label": "남은 발전과제",
+      "action": {
+        "type": "run_command",
+        "command": "/trigger museum set 1001"
+      }
+    },
+    {
+      "label": "남은 아이템",
+      "action": {
+        "type": "run_command",
+        "command": "/trigger museum set 2001"
+      }
+    },
+    {
+      "label": "남은 몹",
+      "action": {
+        "type": "run_command",
+        "command": "/trigger museum set 3001"
+      }
+    },
+    {
+      "label": "이름 검색",
+      "action": {
+        "type": "run_command",
+        "command": "/trigger museum set 10000000"
+      }
+    },
+    {
+      "label": "달성 기록",
+      "action": {
+        "type": "run_command",
+        "command": "/trigger museum set 5001"
+      }
+    },
+    {
+      "label": "플레이타임 (채팅)",
+      "action": {
+        "type": "run_command",
+        "command": "/trigger museum set 3"
+      }
+    },
+    {
+      "label": "설정 (관리자)",
+      "action": {
+        "type": "run_command",
+        "command": "/trigger museum set 9000"
+      }
+    }
+  ],
+  "columns": 2,
+  "exit_action": {
+    "label": {
+      "translate": "gui.back"
+    },
+    "action": {
+      "type": "run_command",
+      "command": "/trigger museum set 9"
+    }
+  },
+  "after_action": "none",
+  "pause": false
+}

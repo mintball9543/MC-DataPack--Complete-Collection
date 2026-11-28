@@ -1,0 +1,129 @@
+﻿탭,발전과제 ID,영어 이름,설명
+story,minecraft:story/root,Minecraft,The heart and story of the game
+story,minecraft:story/mine_stone,Stone Age,Mine Stone with your new Pickaxe
+story,minecraft:story/upgrade_tools,Getting an Upgrade,Construct a better Pickaxe
+story,minecraft:story/smelt_iron,Acquire Hardware,Smelt an Iron Ingot
+story,minecraft:story/iron_tools,Isn't It Iron Pick?,Upgrade your Pickaxe
+story,minecraft:story/mine_diamond,Diamonds!,Acquire diamonds
+story,minecraft:story/enchant_item,Enchanter,Enchant an item at an Enchanting Table
+story,minecraft:story/shiny_gear,Cover Me with Diamonds,Diamond armor saves lives
+story,minecraft:story/lava_bucket,Hot Stuff,Fill a Bucket with lava
+story,minecraft:story/form_obsidian,Ice Bucket Challenge,Obtain a block of Obsidian
+story,minecraft:story/enter_the_nether,We Need to Go Deeper,"Build, light, and enter a Nether Portal"
+story,minecraft:story/cure_zombie_villager,Zombie Doctor,Weaken and then cure a Zombie Villager
+story,minecraft:story/follow_ender_eye,Eye Spy,Follow an Eye of Ender
+story,minecraft:story/enter_the_end,The End?,Enter the End Portal
+story,minecraft:story/obtain_armor,Suit Up,Protect yourself with a piece of iron armor
+story,minecraft:story/deflect_arrow,"Not Today, Thank You",Deflect a projectile with a Shield
+nether,minecraft:nether/root,Nether,Bring summer clothes
+nether,minecraft:nether/distract_piglin,Oh Shiny,Distract Piglins with gold
+nether,minecraft:nether/fast_travel,Subspace Bubble,Use the Nether to travel 7 km in the Overworld
+nether,minecraft:nether/find_bastion,Those Were the Days,Enter a Bastion Remnant
+nether,minecraft:nether/loot_bastion,War Pigs,Loot a Chest in a Bastion Remnant
+nether,minecraft:nether/find_fortress,A Terrible Fortress,Break your way into a Nether Fortress
+nether,minecraft:nether/get_wither_skull,Spooky Scary Skeleton,Obtain a Wither Skeleton's skull
+nether,minecraft:nether/summon_wither,Withering Heights,Summon the Wither
+nether,minecraft:nether/create_beacon,Bring Home the Beacon,Construct and place a Beacon
+nether,minecraft:nether/create_full_beacon,Beaconator,Bring a Beacon to full power
+nether,minecraft:nether/obtain_blaze_rod,Into Fire,Relieve a Blaze of its rod
+nether,minecraft:nether/brew_potion,Local Brewery,Brew a Potion
+nether,minecraft:nether/all_potions,A Furious Cocktail,Have every potion effect applied at the same time
+nether,minecraft:nether/all_effects,How Did We Get Here?,Have every effect applied at the same time
+nether,minecraft:nether/obtain_ancient_debris,Hidden in the Depths,Obtain Ancient Debris
+nether,minecraft:nether/netherite_armor,Cover Me in Debris,Get a full suit of Netherite armor
+nether,minecraft:nether/obtain_crying_obsidian,Who is Cutting Onions?,Obtain Crying Obsidian
+nether,minecraft:nether/charge_respawn_anchor,"Not Quite ""Nine"" Lives",Charge a Respawn Anchor to the maximum
+nether,minecraft:nether/return_to_sender,Return to Sender,Destroy a Ghast with a fireball
+nether,minecraft:nether/uneasy_alliance,Uneasy Alliance,"Rescue a Ghast from the Nether, bring it safely home to the Overworld... and then kill it"
+nether,minecraft:nether/ride_strider,This Boat Has Legs,Ride a Strider with a Warped Fungus on a Stick
+nether,minecraft:nether/explore_nether,Hot Tourist Destinations,Explore all Nether biomes
+nether,minecraft:nether/ride_strider_in_overworld_lava,Feels Like Home,Take a Strider for a loooong ride on a lava lake in the Overworld
+end,minecraft:end/root,The End,Or the beginning?
+end,minecraft:end/kill_dragon,Free the End,Good luck
+end,minecraft:end/dragon_breath,You Need a Mint,Collect Dragon's Breath in a Glass Bottle
+end,minecraft:end/dragon_egg,The Next Generation,Hold the Dragon Egg
+end,minecraft:end/enter_end_gateway,Remote Getaway,Escape the island
+end,minecraft:end/find_end_city,The City at the End of the Game,"Go on in, what could happen?"
+end,minecraft:end/elytra,Sky's the Limit,Find Elytra
+end,minecraft:end/levitate,Great View From Up Here,Levitate up 50 blocks from the attacks of a Shulker
+end,minecraft:end/respawn_dragon,The End... Again...,Respawn the Ender Dragon
+adventure,minecraft:adventure/root,Adventure,"Adventure, exploration and combat"
+adventure,minecraft:adventure/avoid_vibration,Sneak 100,Sneak near a Sculk Sensor or Warden to prevent it from detecting you
+adventure,minecraft:adventure/brush_armadillo,Isn't It Scute?,Get Armadillo Scutes from an Armadillo using a Brush
+adventure,minecraft:adventure/crafters_crafting_crafters,Crafters Crafting Crafters,Be near a Crafter when it crafts a Crafter
+adventure,minecraft:adventure/fall_from_world_height,Caves & Cliffs,Free fall from the top of the world (build limit) to the bottom of the world and survive
+adventure,minecraft:adventure/heart_transplanter,Heart Transplanter,Place a Creaking Heart with the correct alignment between two Pale Oak Log blocks
+adventure,minecraft:adventure/honey_block_slide,Sticky Situation,Jump into a Honey Block to break your fall
+adventure,minecraft:adventure/kill_a_mob,Monster Hunter,Kill any hostile monster
+adventure,minecraft:adventure/kill_all_mobs,Monsters Hunted,Kill one of every hostile monster
+adventure,minecraft:adventure/kill_mob_near_sculk_catalyst,It Spreads,Kill a mob near a Sculk Catalyst
+adventure,minecraft:adventure/shoot_arrow,Take Aim,Shoot something with an Arrow
+adventure,minecraft:adventure/bullseye,Bullseye,Hit the bullseye of a Target block from at least 30 meters away
+adventure,minecraft:adventure/sniper_duel,Sniper Duel,Kill a Skeleton from at least 50 meters away
+adventure,minecraft:adventure/spear_many_mobs,Mob Kabob,Hit five mobs in the same Charge attack using the Spear
+adventure,minecraft:adventure/throw_trident,A Throwaway Joke,"Throw a Trident at something.
+Note: Throwing away your only weapon is not a good idea."
+adventure,minecraft:adventure/very_very_frightening,Very Very Frightening,Strike a Villager with lightning
+adventure,minecraft:adventure/totem_of_undying,Postmortal,Use a Totem of Undying to cheat death
+adventure,minecraft:adventure/lightning_rod_with_villager_no_fire,Surge Protector,Protect a Villager from an undesired shock without starting a fire
+adventure,minecraft:adventure/minecraft_trials_edition,Minecraft: Trial(s) Edition,Step foot in a Trial Chamber
+adventure,minecraft:adventure/blowback,Blowback,Kill a Breeze with a deflected Breeze-shot Wind Charge
+adventure,minecraft:adventure/lighten_up,Lighten Up,Scrape a Copper Bulb with an Axe to make it brighter
+adventure,minecraft:adventure/overoverkill,Over-Overkill,Deal 50 hearts of damage in a single hit using the Mace
+adventure,minecraft:adventure/under_lock_and_key,Under Lock and Key,Unlock a Vault with a Trial Key
+adventure,minecraft:adventure/revaulting,Revaulting,Unlock an Ominous Vault with an Ominous Trial Key
+adventure,minecraft:adventure/who_needs_rockets,Who Needs Rockets?,Use a Wind Charge to launch yourself upward 8 blocks
+adventure,minecraft:adventure/ol_betsy,Ol' Betsy,Shoot a Crossbow
+adventure,minecraft:adventure/arbalistic,Arbalistic,Kill five unique mobs with one crossbow shot
+adventure,minecraft:adventure/two_birds_one_arrow,"Two Birds, One Arrow",Kill two Phantoms with a piercing Arrow
+adventure,minecraft:adventure/whos_the_pillager_now,Who's the Pillager Now?,Give a Pillager a taste of their own medicine
+adventure,minecraft:adventure/read_power_of_chiseled_bookshelf,The Power of Books,Read the power signal of a Chiseled Bookshelf using a Comparator
+adventure,minecraft:adventure/salvage_sherd,Respecting the Remnants,Brush a Suspicious block to obtain a Pottery Sherd
+adventure,minecraft:adventure/craft_decorated_pot_using_only_sherds,Careful Restoration,Make a Decorated Pot out of 4 Pottery Sherds
+adventure,minecraft:adventure/sleep_in_bed,Sweet Dreams,Sleep in a Bed to change your respawn point
+adventure,minecraft:adventure/adventuring_time,Adventuring Time,Discover every biome
+adventure,minecraft:adventure/play_jukebox_in_meadows,Sound of Music,Make the Meadows come alive with the sound of music from a Jukebox
+adventure,minecraft:adventure/walk_on_powder_snow_with_leather_boots,Light as a Rabbit,Walk on Powder Snow... without sinking in it
+adventure,minecraft:adventure/spyglass_at_parrot,Is It a Bird?,Look at a Parrot through a Spyglass
+adventure,minecraft:adventure/spyglass_at_ghast,Is It a Balloon?,Look at a Ghast through a Spyglass
+adventure,minecraft:adventure/spyglass_at_dragon,Is It a Plane?,Look at the Ender Dragon through a Spyglass
+adventure,minecraft:adventure/trade,What a Deal!,Successfully trade with a Villager
+adventure,minecraft:adventure/summon_iron_golem,Hired Help,Summon an Iron Golem to help defend a village
+adventure,minecraft:adventure/trade_at_world_height,Star Trader,Trade with a Villager at the build height limit
+adventure,minecraft:adventure/trim_with_any_armor_pattern,Crafting a New Look,Craft trimmed armor at a Smithing Table
+adventure,minecraft:adventure/trim_with_all_exclusive_armor_patterns,Smithing with Style,"Apply these smithing templates at least once: Spire, Snout, Rib, Ward, Silence, Vex, Tide, Wayfinder"
+adventure,minecraft:adventure/use_lodestone,"Country Lode, Take Me Home",Use a Compass on a Lodestone
+adventure,minecraft:adventure/voluntary_exile,Voluntary Exile,"Kill a raid captain.
+Maybe consider staying away from villages for the time being..."
+adventure,minecraft:adventure/hero_of_the_village,Hero of the Village,Successfully defend a village from a raid
+husbandry,minecraft:husbandry/root,Husbandry,The world is full of friends and food
+husbandry,minecraft:husbandry/allay_deliver_item_to_player,You've Got a Friend in Me,Have an Allay deliver items to you
+husbandry,minecraft:husbandry/allay_deliver_cake_to_note_block,Birthday Song,Have an Allay drop a Cake at a Note Block
+husbandry,minecraft:husbandry/breed_an_animal,The Parrots and the Bats,Breed two animals together
+husbandry,minecraft:husbandry/bred_all_animals,Two by Two,Breed all the animals!
+husbandry,minecraft:husbandry/fishy_business,Fishy Business,Catch a fish
+husbandry,minecraft:husbandry/tactical_fishing,Tactical Fishing,Catch a Fish... without a Fishing Rod!
+husbandry,minecraft:husbandry/axolotl_in_a_bucket,The Cutest Predator,Catch an Axolotl in a Bucket
+husbandry,minecraft:husbandry/kill_axolotl_target,The Healing Power of Friendship!,Team up with an Axolotl and win a fight
+husbandry,minecraft:husbandry/make_a_sign_glow,Glow and Behold!,Make the text of any kind of sign glow
+husbandry,minecraft:husbandry/obtain_sniffer_egg,Smells Interesting,Obtain a Sniffer Egg
+husbandry,minecraft:husbandry/feed_snifflet,Little Sniffs,Feed a Snifflet
+husbandry,minecraft:husbandry/plant_any_sniffer_seed,Planting the Past,Plant any Sniffer seed
+husbandry,minecraft:husbandry/place_dried_ghast_in_water,Stay Hydrated!,Place a Dried Ghast block into water
+husbandry,minecraft:husbandry/plant_seed,A Seedy Place,Plant a seed and watch it grow
+husbandry,minecraft:husbandry/balanced_diet,A Balanced Diet,"Eat everything that is edible, even if it's not good for you"
+husbandry,minecraft:husbandry/obtain_netherite_hoe,Serious Dedication,"Use a Netherite Ingot to upgrade a Hoe, and then reevaluate your life choices"
+husbandry,minecraft:husbandry/ride_a_boat_with_a_goat,Whatever Floats Your Goat!,Get in a Boat and float with a Goat
+husbandry,minecraft:husbandry/safely_harvest_honey,Bee Our Guest,Use a Campfire to collect Honey from a Beehive using a Glass Bottle without aggravating the Bees
+husbandry,minecraft:husbandry/wax_on,Wax On,Apply Honeycomb to a Copper block!
+husbandry,minecraft:husbandry/wax_off,Wax Off,Scrape Wax off of a Copper block!
+husbandry,minecraft:husbandry/silk_touch_nest,Total Beelocation,"Move a Bee Nest or Beehive, with 3 Bees inside, using Silk Touch"
+husbandry,minecraft:husbandry/tadpole_in_a_bucket,Bukkit Bukkit,Catch a Tadpole in a Bucket
+husbandry,minecraft:husbandry/leash_all_frog_variants,When the Squad Hops into Town,Get each Frog variant on a Lead
+husbandry,minecraft:husbandry/froglights,With Our Powers Combined!,Have all Froglights in your inventory
+husbandry,minecraft:husbandry/tame_an_animal,Best Friends Forever,Tame an animal
+husbandry,minecraft:husbandry/complete_catalogue,A Complete Catalogue,Tame all Cat variants!
+husbandry,minecraft:husbandry/remove_wolf_armor,Shear Brilliance,Remove Wolf Armor from a Wolf using Shears
+husbandry,minecraft:husbandry/repair_wolf_armor,Good as New,Fully repair damaged Wolf Armor using Armadillo Scutes
+husbandry,minecraft:husbandry/whole_pack,The Whole Pack,Tame one of each Wolf variant
+husbandry,minecraft:husbandry/uh_oh,Uh Oh,Have a Sulfur Cube absorb a TNT block

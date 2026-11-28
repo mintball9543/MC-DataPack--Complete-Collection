@@ -1,0 +1,1 @@
+$dialog show @s {"after_action":"none","pause":false,"type":"minecraft:confirmation","title":{"text":"$(title)  ($(p)/$(pages) 쪽)","color":"gold"},"body":$(body),"can_close_with_escape":false,"yes":{"label":"◀ 이전","action":{"type":"run_command","command":"/trigger museum set $(prev)"}},"no":{"label":"다음 ▶","action":{"type":"run_command","command":"/trigger museum set $(next)"}}}

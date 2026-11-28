@@ -1,0 +1,1 @@
+$dialog show @s {"after_action":"none","pause":false,"type":"minecraft:confirmation","title":{"text":"‘$(q)’ 검색 결과","color":"gold"},"body":$(body),"yes":{"label":"다시 검색","action":{"type":"run_command","command":"/trigger museum set 8"}},"no":{"label":"메뉴","action":{"type":"run_command","command":"/trigger museum set 1"}}}

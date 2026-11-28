@@ -1,0 +1,93 @@
+# 데이터팩 로딩 확인
+datapack list enabled
+scoreboard players list #items_total
+scoreboard players list #mobs_total
+scoreboard players list #adv_total
+stopwatch query museum:play 1
+
+# --- 아이템 액자 감지 + 달성 기록
+forceload add 0 0 63 63
+fill 0 -60 1 1 -59 1 minecraft:stone
+summon minecraft:item_frame 0 -60 0 {Facing:2b,Item:{id:"minecraft:diamond",count:1}}
+summon minecraft:glow_item_frame 0 -59 0 {Facing:2b,Item:{id:"minecraft:oak_planks",count:1}}
+summon minecraft:item_frame 1 -60 0 {Facing:2b,Item:{id:"minecraft:bedrock",count:1}}
+wait 5
+scoreboard players get #items museum.stat
+data get storage museum:data found
+data get storage museum:log map
+data get storage museum:log list[0]
+
+# --- 직육면체 구역 (중심 기준)
+execute positioned 0 -60 0 run function museum:admin/area_add {w:16,h:8}
+data get entity @e[type=marker,tag=museum.area,limit=1] Pos
+scoreboard players get @e[type=marker,tag=museum.area,limit=1] museum.dx
+summon minecraft:pig 3 -60 3
+summon minecraft:zombie 30 -60 30 {PersistenceRequired:1b}
+wait 30
+data get storage museum:data mobs
+data get storage museum:log map
+
+# --- 꼭짓점 방식
+execute positioned 40.7 -60 40.2 run function museum:admin/area_corner1
+data get entity @e[type=marker,tag=museum.p1,limit=1] Pos
+execute positioned 50.3 -55 45.9 run function museum:admin/area_corner2
+execute as @e[type=marker,tag=museum.area] run data get entity @s Pos
+summon minecraft:cow 45 -59 43
+wait 30
+data get storage museum:data mobs
+
+# --- 옛 반경 구역 자동 변환
+execute positioned 20 -60 20 summon minecraft:marker run scoreboard players set @s museum.r 5
+tag @e[type=marker,x=20,y=-60,z=20,distance=..1.5] add oldtest
+tag @e[type=marker,tag=oldtest] add museum.area
+wait 25
+data get entity @e[type=marker,tag=oldtest,limit=1] Pos
+scoreboard players get @e[type=marker,tag=oldtest,limit=1] museum.dx
+
+# --- 테두리 표시 (오류 없는지)
+function museum:admin/set_show {v:1}
+wait 25
+scoreboard players get #show_areas museum.cfg
+
+# --- 검색
+function museum:search/run {q:"다이아"}
+data get storage museum:tmp sq.out
+data get storage museum:tmp pg.len
+data get storage museum:tmp pg.body[1]
+function museum:search/show_dialog with storage museum:tmp pg
+function museum:search/run {q:"Diamond Sword"}
+data get storage museum:tmp sq.out
+data get storage museum:tmp pg.len
+function museum:search/run {q:"없는이름zz"}
+data get storage museum:tmp pg.len
+function museum:search/show_dialog with storage museum:tmp pg
+
+# --- UI 빌드
+scoreboard players set #v museum.tmp 2001
+execute as @e[type=marker,tag=museum.area,limit=1] run function museum:ui/item_page
+function museum:ui/page_show with storage museum:tmp pg
+scoreboard players set #v museum.tmp 5001
+execute as @e[type=marker,tag=museum.area,limit=1] run function museum:ui/log_page
+data get storage museum:tmp pg.len
+function museum:ui/page_show with storage museum:tmp pg
+execute as @e[type=marker,tag=museum.area,limit=1] run function museum:ui/menu
+data get storage museum:tmp m
+function museum:ui/menu_show with storage museum:tmp m
+execute as @e[type=marker,tag=museum.area,limit=1] run function museum:ui/settings
+function museum:ui/settings_show with storage museum:tmp s
+function museum:ui/detail_menu
+function museum:admin/confirm_rescan_items
+function museum:admin/confirm_timer_reset
+function museum:ui/search
+function museum:ui/playtime
+
+# --- 재검사 / 공유
+function museum:admin/rescan_items
+function museum:admin/rescan_mobs
+scoreboard players get #items museum.stat
+scoreboard players get #mobs museum.stat
+function museum:admin/set_shared {v:1}
+wait 25
+function museum:admin/set_shared {v:0}
+function museum:admin/area_list
+function museum:admin/help

@@ -1,0 +1,41 @@
+# 수집 목록에서 뺄 아이템 (서바이벌에서 얻을 수 없는 것들)
+# - 한 줄에 하나씩, "minecraft:" 는 생략 가능
+# - '#' 뒤는 주석
+# - '*' 와일드카드 사용 가능 (예: *_spawn_egg)
+# 목록을 고친 뒤 generator/build.bat 을 다시 실행하면 데이터팩에 반영됩니다.
+
+air
+
+# 관리자/크리에이티브 전용
+command_block
+chain_command_block
+repeating_command_block
+command_block_minecart
+barrier
+light
+structure_block
+structure_void
+jigsaw
+test_block
+test_instance_block
+debug_stick
+knowledge_book
+*_spawn_egg
+
+# 서바이벌에서 블록/아이템으로 얻을 수 없음
+bedrock
+budding_amethyst
+reinforced_deepslate
+end_portal_frame
+spawner
+trial_spawner
+vault
+farmland
+dirt_path
+chorus_plant
+frogspawn
+petrified_oak_slab
+suspicious_sand
+suspicious_gravel
+infested_*
+player_head

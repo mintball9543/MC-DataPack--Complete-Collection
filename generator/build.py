@@ -1,0 +1,1582 @@
+"""
+Complete Collection 데이터팩 생성기
+
+마인크래프트 서버 jar 에서 아이템/엔티티/발전과제 목록을 직접 뽑아서
+데이터팩(dist/Advancement+musium)을 만들어 줍니다.
+새 버전이 나오면 새 server.jar 로 이 스크립트를 다시 돌리면 됩니다.
+
+사용법:
+    python build.py                       # tools/server/server.jar 사용
+    python build.py --jar 경로/server.jar  # 다른 버전 jar 지정
+"""
+import argparse
+import csv
+import fnmatch
+import glob
+import json
+import os
+import shutil
+import subprocess
+import sys
+import zipfile
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+HERE = os.path.dirname(os.path.abspath(__file__))
+NS = "museum"
+PACK_NAME = "Complete Collection"
+PACK_VERSION = "1.0.0"
+
+# 트리거 값 (scoreboard trigger "museum")
+T_MENU = 1
+T_DETAIL_MENU = 2
+T_SETTINGS = 9000
+T_SEARCH = 8
+T_CHO = 10000000          # 초성 검색: T_CHO + 상태(초성 코드 5자리, 20진법)
+CHO = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ"
+CHO_W = [160000, 8000, 400, 20, 1]
+T_PLAYTIME = 3
+T_LOG = 5000
+PAGE_LOG = 30
+T_CLOSE = 9
+SEARCH_MAX = 50
+T_ADV = 1000
+T_ITEM = 2000
+T_MOB = 3000
+T_DETAIL = 4000
+
+PAGE_ADV = 20
+PAGE_ITEM = 30
+PAGE_MOB = 30
+
+TAB_ORDER = ["story", "nether", "end", "adventure", "husbandry"]
+
+# 번역 키가 없는 변종 이름 (고양이/늑대/개구리)
+VARIANT_KO = {
+    "all_black": "검은 고양이", "black": "검은색", "british_shorthair": "브리티시 쇼트헤어",
+    "calico": "칼리코", "jellie": "젤리", "persian": "페르시안", "ragdoll": "랙돌",
+    "red": "붉은 고양이", "siamese": "샴", "tabby": "태비", "white": "흰 고양이",
+    "ashen": "잿빛 늑대", "chestnut": "밤색 늑대", "pale": "창백한 늑대", "rusty": "녹슨 늑대",
+    "snowy": "눈 늑대", "spotted": "얼룩 늑대", "striped": "줄무늬 늑대", "woods": "숲 늑대",
+    "cold": "추운 지역 개구리(초록)", "temperate": "온대 개구리(주황)", "warm": "따뜻한 지역 개구리(흰색)",
+}
+
+
+def snbt(obj):
+    """JSON 은 SNBT 로도 유효하므로 그대로 사용 (한 줄)."""
+    return json.dumps(obj, ensure_ascii=False, separators=(",", ":"))
+
+
+def short(rid):
+    return rid.split(":", 1)[1] if rid.startswith("minecraft:") else rid
+
+
+def load_patterns(path):
+    pats = []
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            line = line.split("#", 1)[0].strip()
+            if line:
+                pats.append(short(line))
+    return pats
+
+
+def excluded(rid, pats):
+    s = short(rid)
+    return any(fnmatch.fnmatchcase(s, p) for p in pats)
+
+
+# ---------------------------------------------------------------- extraction
+def download_server(version):
+    """모장 공식 서버(piston-meta)에서 해당 버전 server.jar 를 받아 SHA1 검증."""
+    import hashlib
+    import urllib.request
+    man = json.load(urllib.request.urlopen("https://piston-meta.mojang.com/mc/game/version_manifest_v2.json"))
+    if version == "latest":
+        version = man["latest"]["release"]
+    v = next((x for x in man["versions"] if x["id"] == version), None)
+    if v is None:
+        sys.exit(f"버전을 찾을 수 없습니다: {version}")
+    vj = json.load(urllib.request.urlopen(v["url"]))
+    s = vj["downloads"]["server"]
+    dst = os.path.join(ROOT, "tools", "server", version, "server.jar")
+
+    def sha1(p):
+        return hashlib.sha1(open(p, "rb").read()).hexdigest()
+    if not (os.path.exists(dst) and sha1(dst) == s["sha1"]):
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        print(f"[0/3] {version} server.jar 다운로드 중 ({s['size'] // 1048576}MB) ...")
+        urllib.request.urlretrieve(s["url"], dst)
+        if sha1(dst) != s["sha1"]:
+            os.remove(dst)
+            sys.exit("다운로드한 파일의 SHA1 이 맞지 않습니다. 다시 시도하세요.")
+    need = vj.get("javaVersion", {}).get("majorVersion")
+    print(f"      {version}: Java {need} 이상 필요")
+    return dst
+
+
+def find_java():
+    cands = glob.glob(os.path.join(ROOT, "tools", "jre", "*", "bin", "java.exe")) + \
+        glob.glob(os.path.join(ROOT, "tools", "jre", "*", "bin", "java"))
+    return cands[0] if cands else "java"
+
+
+def load_ko(ver_id):
+    """한국어 이름(ko_kr.json)을 찾는다: 런처/CurseForge 에셋 폴더 → 없으면 모장 공식 서버에서 받기."""
+    import urllib.request
+    roots = [os.path.join(os.environ.get("APPDATA", ""), ".minecraft"),
+             "D:/curseforge/minecraft/Install", "C:/curseforge/minecraft/Install",
+             os.path.join(os.environ.get("USERPROFILE", ""), "curseforge", "minecraft", "Install")]
+    asset_id = None
+    for r in roots:
+        vj = os.path.join(r, "versions", ver_id, ver_id + ".json")
+        if os.path.exists(vj):
+            asset_id = json.load(open(vj, encoding="utf-8")).get("assetIndex", {}).get("id")
+            if asset_id:
+                break
+    if asset_id:
+        for r in roots:
+            ip = os.path.join(r, "assets", "indexes", asset_id + ".json")
+            if os.path.exists(ip):
+                h = json.load(open(ip, encoding="utf-8"))["objects"].get("minecraft/lang/ko_kr.json", {}).get("hash")
+                op = os.path.join(r, "assets", "objects", h[:2], h) if h else ""
+                if h and os.path.exists(op):
+                    return json.load(open(op, encoding="utf-8"))
+    cache = os.path.join(ROOT, "tools", "cache", ver_id, "ko_kr.json")
+    if os.path.exists(cache):
+        return json.load(open(cache, encoding="utf-8"))
+    try:
+        man = json.load(urllib.request.urlopen("https://piston-meta.mojang.com/mc/game/version_manifest_v2.json"))
+        v = next(x for x in man["versions"] if x["id"] == ver_id)
+        vj = json.load(urllib.request.urlopen(v["url"]))
+        idx = json.load(urllib.request.urlopen(vj["assetIndex"]["url"]))
+        h = idx["objects"]["minecraft/lang/ko_kr.json"]["hash"]
+        data = urllib.request.urlopen(f"https://resources.download.minecraft.net/{h[:2]}/{h}").read()
+        os.makedirs(os.path.dirname(cache), exist_ok=True)
+        open(cache, "wb").write(data)
+        return json.loads(data.decode("utf-8"))
+    except Exception as e:  # 인터넷이 없으면 영어 검색만
+        print(f"      ! 한국어 이름을 찾지 못해 영어로만 검색됩니다 ({e})")
+        return {}
+
+
+def extract(jar, java):
+    with zipfile.ZipFile(jar) as z:
+        ver = json.loads(z.read("version.json"))
+    cache = os.path.join(ROOT, "tools", "cache", ver["id"])
+    out = os.path.join(cache, "out")
+    if not os.path.exists(os.path.join(out, "reports", "registries.json")):
+        os.makedirs(cache, exist_ok=True)
+        print(f"[1/3] 데이터 생성기 실행 중 ({ver['id']}) ...")
+        subprocess.run([java, "-DbundlerMainClass=net.minecraft.data.Main", "-jar", os.path.abspath(jar),
+                        "--reports", "--server", "--output", "out"], cwd=cache, check=True,
+                       stdout=subprocess.DEVNULL)
+    inner = glob.glob(os.path.join(cache, "versions", "*", "server-*.jar"))[0]
+    with zipfile.ZipFile(inner) as z:
+        lang = json.loads(z.read("assets/minecraft/lang/en_us.json"))
+    return ver, out, lang
+
+
+# ---------------------------------------------------------------- data model
+def build_model(ver, out, lang):
+    reg = json.load(open(os.path.join(out, "reports", "registries.json"), encoding="utf-8"))
+    ex_items = load_patterns(os.path.join(HERE, "config", "exclude_items.txt"))
+    ex_ents = load_patterns(os.path.join(HERE, "config", "exclude_entities.txt"))
+
+    def item_key(rid):
+        s = short(rid)
+        for k in (f"item.minecraft.{s}", f"block.minecraft.{s}"):
+            if k in lang:
+                return k
+        return f"item.minecraft.{s}"
+
+    item_entries = reg["minecraft:item"]["entries"]
+    all_items = sorted(item_entries, key=lambda k: item_entries[k]["protocol_id"])
+    items = []
+    for rid in all_items:
+        if excluded(rid, ex_items):
+            continue
+        items.append({"n": len(items) + 1, "id": rid, "k": item_key(rid), "en": lang.get(item_key(rid), short(rid))})
+
+    ent_entries = reg["minecraft:entity_type"]["entries"]
+    item_set = set(all_items)
+    mobs = []
+    for rid in sorted(ent_entries, key=lambda k: ent_entries[k]["protocol_id"]):
+        if excluded(rid, ex_ents):
+            continue
+        s = short(rid)
+        icon = next((c for c in (f"minecraft:{s}_spawn_egg", rid) if c in item_set), "minecraft:name_tag")
+        k = f"entity.minecraft.{s}"
+        mobs.append({"n": len(mobs) + 1, "id": rid, "k": k, "icon": icon, "en": lang.get(k, s)})
+
+    # 발전과제
+    adv_dir = os.path.join(out, "data", "minecraft", "advancement")
+    raw = {}
+    for f in glob.glob(os.path.join(adv_dir, "**", "*.json"), recursive=True):
+        rel = os.path.relpath(f, adv_dir).replace(os.sep, "/")[:-5]
+        if rel.startswith("recipes/"):
+            continue
+        d = json.load(open(f, encoding="utf-8"))
+        if "display" not in d:
+            continue
+        raw["minecraft:" + rel] = d
+    children = {}
+    for rid, d in raw.items():
+        children.setdefault(d.get("parent"), []).append(rid)
+    order = []
+
+    def walk(rid):
+        order.append(rid)
+        for c in sorted(children.get(rid, [])):
+            walk(c)
+    roots = [r for r, d in raw.items() if d.get("parent") not in raw]
+    roots.sort(key=lambda r: (TAB_ORDER.index(short(r).split("/")[0]) if short(r).split("/")[0] in TAB_ORDER else 99, r))
+    for r in roots:
+        walk(r)
+
+    tab_title = {}
+    for r in roots:
+        tab_title[short(r).split("/")[0]] = raw[r]["display"]["title"]
+
+    advs = []
+    for rid in order:
+        d = raw[rid]
+        crits = list(d["criteria"].keys())
+        reqs = d.get("requirements") or [[c] for c in crits]
+        all_and = len(reqs) > 1 and all(len(g) == 1 for g in reqs)
+        advs.append({
+            "id": rid, "tab": short(rid).split("/")[0], "display": d["display"],
+            "criteria": crits, "reqs": reqs, "triggers": {c: v["trigger"] for c, v in d["criteria"].items()},
+            "detail": all_and and len(reqs) >= 3,
+            "sync_criteria": len(reqs) > 1,
+        })
+    return {"ver": ver, "items": items, "mobs": mobs, "advs": advs, "tab_title": tab_title, "lang": lang}
+
+
+def adv_pred(adv_id, crit):
+    """26.x 형식: 조건 종류는 "type", 엔티티 조건은 "minecraft:type_specific/player" 컴포넌트."""
+    return {"type": "minecraft:entity_properties", "entity": "this",
+            "predicate": {"minecraft:type_specific/player": {"advancements": {adv_id: {crit: True}}}}}
+
+
+def criterion_label(adv, crit, lang):
+    trig = adv["triggers"][crit]
+    name = crit.split(":", 1)[1] if ":" in crit else crit
+    ns = crit.split(":", 1)[0] if ":" in crit else "minecraft"
+    cands = []
+    if trig == "minecraft:location":
+        cands = [f"biome.{ns}.{name}"]
+    elif trig == "minecraft:consume_item":
+        cands = [f"item.{ns}.{name}", f"block.{ns}.{name}"]
+    elif trig in ("minecraft:bred_animals", "minecraft:player_killed_entity"):
+        cands = [f"entity.{ns}.{name}"]
+    elif trig == "minecraft:recipe_crafted" and "armor_trim" in crit:
+        p = crit.split(":")[-1].split("_armor_trim")[0]
+        cands = [f"trim_pattern.minecraft.{p}"]
+    fallback = VARIANT_KO.get(name, name)
+    for k in cands:
+        if k in lang:
+            return {"translate": k, "fallback": fallback}
+    return {"text": fallback}
+
+
+# ---------------------------------------------------------------- writers
+class Pack:
+    def __init__(self, root):
+        self.root = root
+        self.files = {}
+
+    def fn(self, path, lines):
+        if isinstance(lines, str):
+            lines = lines.strip("\n").split("\n")
+        self.files[f"data/{NS}/function/{path}.mcfunction"] = "\n".join(lines) + "\n"
+
+    def json(self, path, obj):
+        self.files[path] = json.dumps(obj, ensure_ascii=False, indent=2) + "\n"
+
+    def write(self):
+        if os.path.exists(self.root):
+            shutil.rmtree(self.root)
+        for p, c in self.files.items():
+            full = os.path.join(self.root, p)
+            os.makedirs(os.path.dirname(full), exist_ok=True)
+            with open(full, "w", encoding="utf-8", newline="\n") as f:
+                f.write(c)
+
+
+def btn(label, value, tooltip=None):
+    b = {"label": label, "action": {"type": "run_command", "command": f"/trigger {NS} set {value}"}}
+    if tooltip:
+        b["tooltip"] = tooltip
+    return b
+
+
+def cmd_btn(label, command, tooltip=None):
+    b = {"label": label, "action": {"type": "run_command", "command": command}}
+    if tooltip:
+        b["tooltip"] = tooltip
+    return b
+
+
+PREFIX = [{"text": "[박물관] ", "color": "gold"}]
+
+
+def msg(*parts):
+    return snbt(PREFIX + list(parts))
+
+
+def close_btn(key="gui.done"):
+    """창은 버튼을 눌러도 스스로 닫히지 않으므로, 닫기 버튼은 서버에 요청 → 서버가 dialog clear 로 닫는다."""
+    return {"label": {"translate": key}, "action": {"type": "run_command", "command": f"/trigger {NS} set {T_CLOSE}"}}
+
+
+def nav_links():
+    def link(label, value, color="aqua"):
+        return {"text": label, "color": color, "underlined": True,
+                "click_event": {"action": "run_command", "command": f"/trigger {NS} set {value}"}}
+    return [link("메뉴", T_MENU), {"text": "   "}, link("이름 검색", T_CHO), {"text": "   "}, link("닫기", T_CLOSE, "gray")]
+
+
+def generate(m, pack):
+    ver = m["ver"]
+    items, mobs, advs, lang = m["items"], m["mobs"], m["advs"], m["lang"]
+    detail_advs = [a for a in advs if a["detail"]]
+    data_major = ver["pack_version"]["data_major"]
+    data_minor = ver["pack_version"]["data_minor"]
+
+    # ---------------- pack.mcmeta
+    pack.json("pack.mcmeta", {"pack": {
+        "description": [{"text": "Complete Collection ", "color": "gold"},
+                        {"text": f"v{PACK_VERSION} · MC {ver['id']}", "color": "gray"}],
+        "min_format": [data_major, data_minor],
+        "max_format": data_major,
+    }})
+
+    # ---------------- tags
+    pack.json("data/minecraft/tags/function/load.json", {"values": [f"{NS}:load"]})
+    pack.json("data/minecraft/tags/function/tick.json", {"values": [f"{NS}:tick"]})
+    pack.json(f"data/{NS}/tags/entity_type/frames.json", {"values": ["minecraft:item_frame", "minecraft:glow_item_frame"]})
+    pack.json(f"data/{NS}/tags/entity_type/mobs.json", {"values": [x["id"] for x in mobs]})
+    pack.json("data/minecraft/tags/dialog/quick_actions.json", {"values": [f"{NS}:menu"]})
+    pack.json("data/minecraft/tags/dialog/pause_screen_additions.json", {"values": [f"{NS}:menu"]})
+
+    # ---------------- static dialogs
+    pack.json(f"data/{NS}/dialog/menu.json", {
+        "type": "minecraft:multi_action",
+        "title": {"text": "Complete Collection", "color": "gold"},
+        "external_title": {"text": "Complete Collection"},
+        "body": {"type": "minecraft:plain_message",
+                 "contents": {"text": "보고 싶은 항목을 고르세요. (채팅에 /trigger museum 을 입력해도 열립니다)", "color": "gray"},
+                 "width": 300},
+        "actions": [btn("진행 현황", T_MENU), btn("세부 진행도", T_DETAIL_MENU),
+                    btn("남은 발전과제", T_ADV + 1), btn("남은 아이템", T_ITEM + 1),
+                    btn("남은 몹", T_MOB + 1), btn("이름 검색", T_CHO),
+                    btn("달성 기록", T_LOG + 1), btn("플레이타임 (채팅)", T_PLAYTIME),
+                    btn("설정 (관리자)", T_SETTINGS)],
+        "columns": 2,
+        "exit_action": close_btn("gui.back"),
+    })
+    # 이 아래 창들은 dialog 레지스트리(월드 입장 때만 로딩)에 의존하지 않도록 함수 안의 인라인 창으로 만든다.
+    # /reload 로 데이터팩을 넣거나 갱신해도 바로 동작하게 하기 위함.
+    pack.fn("ui/detail_menu", "dialog show @s " + snbt({
+        "type": "minecraft:multi_action",
+        "title": {"text": "발전과제 세부 진행도", "color": "gold"},
+        "body": {"type": "minecraft:plain_message",
+                 "contents": {"text": "여러 조건을 모두 채워야 하는 발전과제입니다. 남은 조건을 확인할 과제를 고르세요.", "color": "gray"},
+                 "width": 300},
+        "actions": [btn(a["display"]["title"], T_DETAIL + i + 1) for i, a in enumerate(detail_advs)] + [btn("메뉴로", T_MENU)],
+        "columns": 2,
+        "exit_action": close_btn("gui.back"),
+    }))
+    for kind, title, body, fn in [
+        ("items", "아이템 기록 재검사",
+         "아이템 기록을 지우고, 지금 불러와진(로딩된) 청크의 아이템 액자를 다시 검사합니다. 멀리 있어 로딩되지 않은 액자는 빠지니 박물관 안에서 실행하세요.",
+         "rescan_items"),
+        ("mobs", "몹 기록 재검사",
+         "몹 기록을 지우고, 지금 전시 구역 안에 있는 몹을 다시 검사합니다. 박물관 근처에서 실행하세요.",
+         "rescan_mobs"),
+    ]:
+        pack.fn(f"admin/confirm_rescan_{kind}", "dialog show @s " + snbt({
+            "type": "minecraft:confirmation",
+            "title": {"text": title, "color": "red"},
+            "body": {"type": "minecraft:plain_message", "contents": body, "width": 300},
+            "yes": cmd_btn("재검사", f"/function {NS}:admin/{fn}"),
+            "no": btn("취소", T_SETTINGS),
+        }))
+
+    # ---------------- load / tick / slow
+    pack.fn("load", f"""
+scoreboard objectives add {NS} trigger "박물관 메뉴"
+scoreboard objectives add {NS}.stat dummy
+scoreboard objectives add {NS}.adv dummy
+scoreboard objectives add {NS}.cfg dummy
+scoreboard objectives add {NS}.tmp dummy
+scoreboard objectives add {NS}.r dummy
+scoreboard objectives add {NS}.dx dummy
+scoreboard objectives add {NS}.dy dummy
+scoreboard objectives add {NS}.dz dummy
+scoreboard objectives add {NS}.pt minecraft.custom:minecraft.play_time "플레이타임"
+scoreboard objectives add {NS}.pth dummy
+scoreboard objectives add {NS}.ptm dummy
+execute unless score #shared {NS}.cfg matches 0..1 run scoreboard players set #shared {NS}.cfg 0
+execute unless score #need_name {NS}.cfg matches 0..1 run scoreboard players set #need_name {NS}.cfg 0
+execute unless score #announce {NS}.cfg matches 0..1 run scoreboard players set #announce {NS}.cfg 1
+scoreboard players set #c100 {NS}.stat 100
+scoreboard players set #c10 {NS}.stat 10
+scoreboard players set #c2 {NS}.stat 2
+scoreboard players set #cm1 {NS}.stat -1
+scoreboard players set #c60 {NS}.stat 60
+scoreboard players set #c1200 {NS}.stat 1200
+scoreboard players set #c3600 {NS}.stat 3600
+scoreboard players set #c24000 {NS}.stat 24000
+scoreboard players set #c72000 {NS}.stat 72000
+scoreboard players set #c86400 {NS}.stat 86400
+execute unless score #show_areas {NS}.cfg matches 0..1 run scoreboard players set #show_areas {NS}.cfg 0
+execute unless score #pt_tab {NS}.cfg matches 0..1 run scoreboard players set #pt_tab {NS}.cfg 1
+function {NS}:gen/init_data
+function {NS}:gen/search_index
+function {NS}:gen/recount_items
+function {NS}:gen/recount_mobs
+stopwatch create {NS}:play
+execute unless data storage {NS}:log started run function {NS}:log/first_install
+execute if score #pt_tab {NS}.cfg matches 1 run scoreboard objectives setdisplay list {NS}.pt
+schedule function {NS}:slow 20t replace
+schedule function {NS}:draw 10t replace
+tellraw @a [{{"text":"[Complete Collection] ","color":"gold"}},{{"text":"v{PACK_VERSION} (MC {ver['id']}) 로드됨 · ","color":"gray"}},{{"text":"/trigger museum","color":"yellow","click_event":{{"action":"suggest_command","command":"/trigger museum"}},"hover_event":{{"action":"show_text","value":"클릭하면 채팅창에 입력됩니다"}}}},{{"text":" 으로 메뉴 열기","color":"gray"}}]
+""")
+
+    pack.fn("tick", f"""
+scoreboard players enable @a {NS}
+execute as @a[scores={{{NS}=1..}}] run function {NS}:ui/trigger
+execute as @a[scores={{{NS}=..-1}}] run scoreboard players set @s {NS} 0
+execute as @e[type=#{NS}:frames,tag={NS}.seen] unless items entity @s contents * run tag @s remove {NS}.seen
+execute as @e[type=#{NS}:frames,tag=!{NS}.seen] if items entity @s contents * run function {NS}:items/frame_new
+""")
+
+    pack.fn("slow", f"""
+schedule function {NS}:slow 20t replace
+execute as @e[type=minecraft:marker,tag={NS}.area,tag=!{NS}.box] at @s run function {NS}:admin/area_migrate
+execute as @e[type=minecraft:marker,tag={NS}.box] at @s run function {NS}:mobs/scan_area
+function {NS}:gen/log_adv
+execute as @a run function {NS}:pt/update
+execute if score #shared {NS}.cfg matches 1 run function {NS}:adv/sync
+""")
+
+    pack.fn("draw", f"""
+schedule function {NS}:draw 10t replace
+execute at @e[type=minecraft:marker,tag={NS}.p1] run particle minecraft:happy_villager ~0.5 ~0.5 ~0.5 0.25 0.25 0.25 0 4 force @a
+execute if score #show_areas {NS}.cfg matches 1 as @e[type=minecraft:marker,tag={NS}.box] at @s run function {NS}:area/draw
+""")
+    pack.fn("area/draw", [
+        *[l for a in "xyz" for l in (
+            f"scoreboard players operation #s{a} {NS}.tmp = @s {NS}.d{a}",
+            f"scoreboard players add #s{a} {NS}.tmp 1",
+            f"execute store result storage {NS}:tmp dr.s{a} int 1 run scoreboard players get #s{a} {NS}.tmp")],
+        f"function {NS}:area/draw_m with storage {NS}:tmp dr",
+    ])
+    edges = []
+    for axis, cnt, offs in [("x", "sx", [("0", "0"), ("$(sy)", "0"), ("0", "$(sz)"), ("$(sy)", "$(sz)")]),
+                            ("y", "sy", [("0", "0"), ("$(sx)", "0"), ("0", "$(sz)"), ("$(sx)", "$(sz)")]),
+                            ("z", "sz", [("0", "0"), ("$(sx)", "0"), ("0", "$(sy)"), ("$(sx)", "$(sy)")])]:
+        for o1, o2 in offs:
+            pos = {"x": f"~ ~{o1} ~{o2}", "y": f"~{o1} ~ ~{o2}", "z": f"~{o1} ~{o2} ~"}[axis].replace("~0", "~")
+            edges.append(f"$scoreboard players set #n {NS}.tmp $({cnt})")
+            edges.append(("$" if "$(" in pos else "") + f"execute positioned {pos} run function {NS}:area/e{axis}")
+    pack.fn("area/draw_m", edges)
+    for axis, step in [("x", "~1 ~ ~"), ("y", "~ ~1 ~"), ("z", "~ ~ ~1")]:
+        pack.fn(f"area/e{axis}", [
+            "particle minecraft:dust{color:[1.0,0.72,0.0],scale:1.3} ~ ~ ~ 0 0 0 0 1 force @a",
+            f"scoreboard players remove #n {NS}.tmp 1",
+            f"execute if score #n {NS}.tmp matches 0.. positioned {step} run function {NS}:area/e{axis}",
+        ])
+
+    # ---------------- time log
+    pack.fn("log/first_install", f"""
+data modify storage {NS}:log started set value 1b
+data modify storage {NS}:log pre set value 1b
+function {NS}:gen/log_backfill
+data remove storage {NS}:log pre
+""")
+    pack.fn("log/record_with", [
+        f'$execute if data storage {NS}:log map."$(t):$(id)" run return run data modify storage {NS}:log last set from storage {NS}:log map."$(t):$(id)".s',
+        f'$data modify storage {NS}:tmp rec set value {{t:"$(t)",id:"$(id)",k:"$(k)",item:$(item),label:"$(label)"}}',
+        f"function {NS}:log/stamp",
+        f"function {NS}:log/write with storage {NS}:tmp rec",
+    ])
+    pack.fn("log/stamp", f"""
+scoreboard players set #el {NS}.tmp 0
+execute store result score #el {NS}.tmp run stopwatch query {NS}:play 1
+scoreboard players operation #d {NS}.tmp = #el {NS}.tmp
+scoreboard players operation #d {NS}.tmp /= #c86400 {NS}.stat
+scoreboard players operation #h {NS}.tmp = #el {NS}.tmp
+scoreboard players operation #h {NS}.tmp %= #c86400 {NS}.stat
+scoreboard players operation #h {NS}.tmp /= #c3600 {NS}.stat
+scoreboard players operation #m {NS}.tmp = #el {NS}.tmp
+scoreboard players operation #m {NS}.tmp %= #c3600 {NS}.stat
+scoreboard players operation #m {NS}.tmp /= #c60 {NS}.stat
+execute store result storage {NS}:tmp rec.d int 1 run scoreboard players get #d {NS}.tmp
+execute store result storage {NS}:tmp rec.h int 1 run scoreboard players get #h {NS}.tmp
+execute store result storage {NS}:tmp rec.m int 1 run scoreboard players get #m {NS}.tmp
+execute store result score #gd {NS}.tmp run time query gametime
+scoreboard players operation #gd {NS}.tmp /= #c24000 {NS}.stat
+scoreboard players add #gd {NS}.tmp 1
+execute store result storage {NS}:tmp rec.gd int 1 run scoreboard players get #gd {NS}.tmp
+function {NS}:log/stamp_fmt with storage {NS}:tmp rec
+execute if data storage {NS}:log {{pre:1b}} run data modify storage {NS}:tmp rec.s set value "기록 시작 전"
+""")
+    pack.fn("log/stamp_fmt", f'$data modify storage {NS}:tmp rec.s set value "$(d)일 $(h)시간 $(m)분"')
+    log_entry = snbt({"type": "minecraft:item", "item": "$(item)",
+                      "description": {"contents": [{"text": "$(label)  ", "color": "gray"},
+                                                   {"translate": "$(k)", "color": "white"},
+                                                   {"text": "    ⏱ $(s) · 게임 $(gd)일차", "color": "dark_aqua"}], "width": 300},
+                      "show_tooltip": False}).replace('"item":"$(item)"', '"item":$(item)')
+    pack.fn("log/write", [
+        f'$data modify storage {NS}:log map."$(t):$(id)" set value {{s:"$(s)",gd:$(gd)}}',
+        f"$data modify storage {NS}:log list insert 0 value {log_entry}",
+        f"data modify storage {NS}:log last set from storage {NS}:tmp rec.s",
+    ])
+
+    # ---------------- playtime (per player)
+    pack.fn("pt/update", f"""
+scoreboard players operation @s {NS}.pth = @s {NS}.pt
+scoreboard players operation @s {NS}.pth /= #c72000 {NS}.stat
+scoreboard players operation @s {NS}.ptm = @s {NS}.pt
+scoreboard players operation @s {NS}.ptm %= #c72000 {NS}.stat
+scoreboard players operation @s {NS}.ptm /= #c1200 {NS}.stat
+execute store result storage {NS}:tmp pt.h int 1 run scoreboard players get @s {NS}.pth
+execute store result storage {NS}:tmp pt.m int 1 run scoreboard players get @s {NS}.ptm
+function {NS}:pt/fmt with storage {NS}:tmp pt
+""")
+    pack.fn("pt/fmt", f'$scoreboard players display numberformat @s {NS}.pt fixed {{text:"$(h)시간 $(m)분",color:"yellow"}}')
+
+    # ---------------- items
+    pack.fn("items/frame_new", f"""
+tag @s add {NS}.seen
+data remove storage {NS}:tmp f
+data modify storage {NS}:tmp f.id set from entity @s Item.id
+execute if data storage {NS}:tmp f.id run function {NS}:items/lookup with storage {NS}:tmp f
+""")
+    pack.fn("items/lookup", f"""
+$execute if data storage {NS}:data found."$(id)" run return 0
+$execute unless data storage {NS}:data item_index."$(id)" run return 0
+$data modify storage {NS}:data found."$(id)" set value 1b
+scoreboard players add #items {NS}.stat 1
+$data modify storage {NS}:tmp f.info set from storage {NS}:data item_index."$(id)"
+function {NS}:items/on_found with storage {NS}:tmp f.info
+execute if score #announce {NS}.cfg matches 1 run function {NS}:items/announce with storage {NS}:tmp f.info
+execute if score #items {NS}.stat = #items_total {NS}.stat run tellraw @a {msg({"text": "★ 모든 아이템 전시 완료! 축하합니다! ★", "color": "light_purple", "bold": True})}
+""")
+    pack.fn("items/on_found", f'$function {NS}:log/record_with {{t:"i",id:"$(id)",k:"$(k)",item:{{id:"$(id)"}},label:"아이템 #$(n)"}}')
+    pack.fn("items/announce", "$tellraw @a " + msg(
+        {"text": "#$(n) ", "color": "gray"},
+        {"translate": "$(k)", "fallback": "$(id)", "color": "aqua", "hover_event": {"action": "show_item", "id": "$(id)"}},
+        {"text": " 전시 완료 ", "color": "green"},
+        {"text": "(", "color": "gray"}, {"score": {"name": "#items", "objective": f"{NS}.stat"}, "color": "gray"},
+        {"text": "/", "color": "gray"}, {"score": {"name": "#items_total", "objective": f"{NS}.stat"}, "color": "gray"},
+        {"text": ")", "color": "gray"}, {"text": "  ⏱ ", "color": "dark_gray"}, {"nbt": "last", "storage": f"{NS}:log", "color": "dark_aqua"}))
+
+    # ---------------- mobs
+    pack.fn("mobs/scan_area", f"""
+execute store result storage {NS}:tmp a.dx int 1 run scoreboard players get @s {NS}.dx
+execute store result storage {NS}:tmp a.dy int 1 run scoreboard players get @s {NS}.dy
+execute store result storage {NS}:tmp a.dz int 1 run scoreboard players get @s {NS}.dz
+function {NS}:mobs/scan_in with storage {NS}:tmp a
+""")
+    pack.fn("mobs/scan_in", f"$execute as @e[type=#{NS}:mobs,dx=$(dx),dy=$(dy),dz=$(dz),tag=!{NS}.mob_seen] run function {NS}:mobs/check")
+    pack.fn("mobs/check", f"""
+execute if score #need_name {NS}.cfg matches 1 unless data entity @s CustomName run return 0
+tag @s add {NS}.mob_seen
+function {NS}:gen/mob_identify
+""")
+    pack.fn("mobs/found", [
+        f'$execute if data storage {NS}:data mobs."$(id)" run return 0',
+        f'$data modify storage {NS}:data mobs."$(id)" set value 1b',
+        f"scoreboard players add #mobs {NS}.stat 1",
+        f'$function {NS}:log/record_with {{t:"m",id:"$(id)",k:"$(k)",item:{{id:"$(icon)"}},label:"몹 #$(n)"}}',
+        f"$execute if score #announce {NS}.cfg matches 1 run tellraw @a " + msg(
+            {"text": "#$(n) ", "color": "gray"},
+            {"translate": "$(k)", "fallback": "$(id)", "color": "aqua"},
+            {"text": " 전시 완료 ", "color": "green"},
+            {"text": "(", "color": "gray"}, {"score": {"name": "#mobs", "objective": f"{NS}.stat"}, "color": "gray"},
+            {"text": "/", "color": "gray"}, {"score": {"name": "#mobs_total", "objective": f"{NS}.stat"}, "color": "gray"},
+            {"text": ")", "color": "gray"}, {"text": "  ⏱ ", "color": "dark_gray"}, {"nbt": "last", "storage": f"{NS}:log", "color": "dark_aqua"}),
+        f"execute if score #mobs {NS}.stat = #mobs_total {NS}.stat run tellraw @a " + msg(
+            {"text": "★ 모든 몹 전시 완료! 축하합니다! ★", "color": "light_purple", "bold": True}),
+    ])
+
+    # ---------------- advancements (shared mode)
+    pack.fn("adv/sync", f"""
+function {NS}:gen/adv_sync
+execute store result score #ann {NS}.tmp run gamerule show_advancement_messages
+gamerule show_advancement_messages false
+function {NS}:gen/adv_sync_criteria
+execute if score #ann {NS}.tmp matches 1 run gamerule show_advancement_messages true
+""")
+    pack.fn("adv/share", [
+        f"execute store result score #ann {NS}.tmp run gamerule show_advancement_messages",
+        "gamerule show_advancement_messages false",
+        "$advancement grant @a only $(id)",
+        f"execute if score #ann {NS}.tmp matches 1 run gamerule show_advancement_messages true",
+        "$tellraw @a " + msg({"text": "공유: ", "color": "gray"},
+                             {"translate": "$(t)", "color": "yellow"},
+                             {"text": " 발전과제가 모두에게 지급되었습니다.", "color": "gray"}),
+    ])
+
+    # ---------------- UI
+    pack.fn("ui/trigger", f"""
+scoreboard players operation #v {NS}.tmp = @s {NS}
+scoreboard players set @s {NS} 0
+execute if score #v {NS}.tmp matches {T_MENU} run return run function {NS}:ui/menu
+execute if score #v {NS}.tmp matches {T_DETAIL_MENU} run return run function {NS}:ui/detail_menu
+execute if score #v {NS}.tmp matches {T_SETTINGS} run return run function {NS}:ui/settings
+execute if score #v {NS}.tmp matches {T_SEARCH} run return run function {NS}:ui/search
+execute if score #v {NS}.tmp matches {T_CHO}..{T_CHO + 3999999} run return run function {NS}:cho/open
+execute if score #v {NS}.tmp matches {T_PLAYTIME} run return run function {NS}:ui/playtime
+execute if score #v {NS}.tmp matches {T_LOG + 1}..{T_LOG + 999} run return run function {NS}:ui/log_page
+execute if score #v {NS}.tmp matches {T_CLOSE} run return run dialog clear @s
+execute if score #v {NS}.tmp matches {T_ADV + 1}..{T_ADV + 999} run return run function {NS}:ui/adv_page
+execute if score #v {NS}.tmp matches {T_ITEM + 1}..{T_ITEM + 999} run return run function {NS}:ui/item_page
+execute if score #v {NS}.tmp matches {T_MOB + 1}..{T_MOB + 999} run return run function {NS}:ui/mob_page
+execute if score #v {NS}.tmp matches {T_DETAIL + 1}..{T_DETAIL + 999} run return run function {NS}:ui/detail
+function {NS}:ui/menu
+""")
+
+    # main menu
+    def pct(name, num, total):
+        return [
+            f"scoreboard players operation #{name} {NS}.tmp = {num}",
+            f"scoreboard players operation #{name} {NS}.tmp *= #c100 {NS}.stat",
+            f"execute if score {total} matches 1.. run scoreboard players operation #{name} {NS}.tmp /= {total}",
+            f"execute store result storage {NS}:tmp m.{name}_pct int 1 run scoreboard players get #{name} {NS}.tmp",
+            f"scoreboard players operation #{name} {NS}.tmp /= #c10 {NS}.stat",
+            f"execute store result storage {NS}:tmp m.{name}_bar int 1 run scoreboard players get #{name} {NS}.tmp",
+        ]
+    menu = [
+        f"function {NS}:gen/adv_count",
+        f"data modify storage {NS}:tmp m set value {{mode:\"개인 모드\",area_note:\"\"}}",
+        f"execute if score #shared {NS}.cfg matches 1 run data modify storage {NS}:tmp m.mode set value \"공유 모드\"",
+        f"execute store result storage {NS}:tmp m.adv int 1 run scoreboard players get @s {NS}.adv",
+        f"execute store result storage {NS}:tmp m.adv_total int 1 run scoreboard players get #adv_total {NS}.stat",
+        f"execute store result storage {NS}:tmp m.items int 1 run scoreboard players get #items {NS}.stat",
+        f"execute store result storage {NS}:tmp m.items_total int 1 run scoreboard players get #items_total {NS}.stat",
+        f"execute store result storage {NS}:tmp m.mobs int 1 run scoreboard players get #mobs {NS}.stat",
+        f"execute store result storage {NS}:tmp m.mobs_total int 1 run scoreboard players get #mobs_total {NS}.stat",
+        f"execute store result storage {NS}:tmp m.areas int 1 if entity @e[type=minecraft:marker,tag={NS}.area]",
+        f"execute unless entity @e[type=minecraft:marker,tag={NS}.area] run data modify storage {NS}:tmp m.area_note set value \"  ※ 전시 구역 없음 — 설정에서 추가하세요\"",
+    ]
+    menu += pct("adv", f"@s {NS}.adv", f"#adv_total {NS}.stat")
+    menu += pct("items", f"#items {NS}.stat", f"#items_total {NS}.stat")
+    menu += pct("mobs", f"#mobs {NS}.stat", f"#mobs_total {NS}.stat")
+    menu += [
+        f"scoreboard players set #el {NS}.tmp 0",
+        f"execute store result score #el {NS}.tmp run stopwatch query {NS}:play 1",
+        f"scoreboard players operation #d {NS}.tmp = #el {NS}.tmp",
+        f"scoreboard players operation #d {NS}.tmp /= #c86400 {NS}.stat",
+        f"scoreboard players operation #h {NS}.tmp = #el {NS}.tmp",
+        f"scoreboard players operation #h {NS}.tmp %= #c86400 {NS}.stat",
+        f"scoreboard players operation #h {NS}.tmp /= #c3600 {NS}.stat",
+        f"scoreboard players operation #m {NS}.tmp = #el {NS}.tmp",
+        f"scoreboard players operation #m {NS}.tmp %= #c3600 {NS}.stat",
+        f"scoreboard players operation #m {NS}.tmp /= #c60 {NS}.stat",
+        f"execute store result storage {NS}:tmp m.ed int 1 run scoreboard players get #d {NS}.tmp",
+        f"execute store result storage {NS}:tmp m.eh int 1 run scoreboard players get #h {NS}.tmp",
+        f"execute store result storage {NS}:tmp m.em int 1 run scoreboard players get #m {NS}.tmp",
+        f"execute store result score #gd {NS}.tmp run time query gametime",
+        f"scoreboard players operation #gd {NS}.tmp /= #c24000 {NS}.stat",
+        f"scoreboard players add #gd {NS}.tmp 1",
+        f"execute store result storage {NS}:tmp m.gd int 1 run scoreboard players get #gd {NS}.tmp",
+        f"function {NS}:pt/update",
+        f"execute store result storage {NS}:tmp m.ph int 1 run scoreboard players get @s {NS}.pth",
+        f"execute store result storage {NS}:tmp m.pm int 1 run scoreboard players get @s {NS}.ptm",
+        f"function {NS}:ui/menu_bars with storage {NS}:tmp m",
+    ]
+    pack.fn("ui/menu", menu)
+    pack.fn("ui/menu_bars", [
+        f"$data modify storage {NS}:tmp m.af set from storage {NS}:data bars[$(adv_bar)].f",
+        f"$data modify storage {NS}:tmp m.ae set from storage {NS}:data bars[$(adv_bar)].e",
+        f"$data modify storage {NS}:tmp m.if set from storage {NS}:data bars[$(items_bar)].f",
+        f"$data modify storage {NS}:tmp m.ie set from storage {NS}:data bars[$(items_bar)].e",
+        f"$data modify storage {NS}:tmp m.mf set from storage {NS}:data bars[$(mobs_bar)].f",
+        f"$data modify storage {NS}:tmp m.me set from storage {NS}:data bars[$(mobs_bar)].e",
+        f"function {NS}:ui/menu_show with storage {NS}:tmp m",
+    ])
+
+    def line(label, f, e, num, tot, p, extra):
+        return {"type": "minecraft:plain_message", "width": 320, "contents": [
+            {"text": label, "color": "yellow", "bold": True},
+            {"text": f"$({f})", "color": "green"}, {"text": f"$({e})", "color": "dark_gray"},
+            {"text": f"  $({num}) / $({tot})", "color": "white"},
+            {"text": f"  ($({p})%)", "color": "gray"}, extra]}
+    menu_dialog = {
+        "type": "minecraft:multi_action",
+        "title": {"text": "Complete Collection", "color": "gold"},
+        "body": [
+            line("발전과제  ", "af", "ae", "adv", "adv_total", "adv_pct", {"text": "  $(mode)", "color": "aqua"}),
+            line("아이템     ", "if", "ie", "items", "items_total", "items_pct", {"text": "  액자 전시", "color": "gray"}),
+            line("몹         ", "mf", "me", "mobs", "mobs_total", "mobs_pct", {"text": "  구역 $(areas)곳$(area_note)", "color": "gray"}),
+            {"type": "minecraft:plain_message", "width": 320, "contents": [
+                {"text": "⏱ 플레이 시작 후 ", "color": "gray"}, {"text": "$(ed)일 $(eh)시간 $(em)분", "color": "white"},
+                {"text": "  · 게임 $(gd)일차", "color": "gray"},
+                {"text": "  · 내 플레이타임 ", "color": "gray"}, {"text": "$(ph)시간 $(pm)분", "color": "white"}]},
+        ],
+        "actions": [btn("남은 발전과제", T_ADV + 1), btn("세부 진행도", T_DETAIL_MENU),
+                    btn("남은 아이템", T_ITEM + 1), btn("남은 몹", T_MOB + 1),
+                    btn("이름 검색", T_CHO), btn("달성 기록", T_LOG + 1),
+                    btn("플레이타임 (채팅)", T_PLAYTIME), btn("설정 (관리자)", T_SETTINGS)],
+        "columns": 2,
+        "exit_action": close_btn("gui.done"),
+    }
+    pack.fn("ui/menu_show", "$dialog show @s " + snbt(menu_dialog))
+
+    # generic list page
+    pack.fn("ui/list_page", f"""
+execute store result score #len {NS}.tmp run data get storage {NS}:tmp list
+scoreboard players operation #pages {NS}.tmp = #len {NS}.tmp
+scoreboard players operation #pages {NS}.tmp += #size {NS}.tmp
+scoreboard players remove #pages {NS}.tmp 1
+scoreboard players operation #pages {NS}.tmp /= #size {NS}.tmp
+execute if score #pages {NS}.tmp matches ..0 run scoreboard players set #pages {NS}.tmp 1
+execute if score #p {NS}.tmp > #pages {NS}.tmp run scoreboard players operation #p {NS}.tmp = #pages {NS}.tmp
+execute if score #p {NS}.tmp matches ..0 run scoreboard players set #p {NS}.tmp 1
+scoreboard players operation #i {NS}.tmp = #p {NS}.tmp
+scoreboard players remove #i {NS}.tmp 1
+scoreboard players operation #i {NS}.tmp *= #size {NS}.tmp
+scoreboard players operation #end {NS}.tmp = #i {NS}.tmp
+scoreboard players operation #end {NS}.tmp += #size {NS}.tmp
+execute if score #end {NS}.tmp > #len {NS}.tmp run scoreboard players operation #end {NS}.tmp = #len {NS}.tmp
+execute store result storage {NS}:tmp pg.len int 1 run scoreboard players get #len {NS}.tmp
+function {NS}:ui/page_header with storage {NS}:tmp pg
+function {NS}:ui/page_loop
+execute if score #len {NS}.tmp matches 0 run function {NS}:ui/page_empty with storage {NS}:tmp pg
+data modify storage {NS}:tmp pg.body append value {snbt({"type": "minecraft:plain_message", "width": 320, "contents": [{"text": ""}] + nav_links()})}
+execute store result storage {NS}:tmp pg.p int 1 run scoreboard players get #p {NS}.tmp
+execute store result storage {NS}:tmp pg.pages int 1 run scoreboard players get #pages {NS}.tmp
+scoreboard players operation #t {NS}.tmp = #p {NS}.tmp
+execute if score #t {NS}.tmp matches 2.. run scoreboard players remove #t {NS}.tmp 1
+scoreboard players operation #t {NS}.tmp += #base {NS}.tmp
+execute store result storage {NS}:tmp pg.prev int 1 run scoreboard players get #t {NS}.tmp
+scoreboard players operation #t {NS}.tmp = #p {NS}.tmp
+execute if score #t {NS}.tmp < #pages {NS}.tmp run scoreboard players add #t {NS}.tmp 1
+scoreboard players operation #t {NS}.tmp += #base {NS}.tmp
+execute store result storage {NS}:tmp pg.next int 1 run scoreboard players get #t {NS}.tmp
+function {NS}:ui/page_show with storage {NS}:tmp pg
+""")
+    header = {"type": "minecraft:plain_message", "width": 320,
+              "contents": [{"text": "$(sub) $(len)개", "color": "yellow"}, {"text": "     "}] + nav_links()}
+    pack.fn("ui/page_header", f"$data modify storage {NS}:tmp pg.body set value [{snbt(header)}]")
+    pack.fn("ui/page_loop", f"""
+execute if score #i {NS}.tmp >= #end {NS}.tmp run return 0
+execute store result storage {NS}:tmp a.i int 1 run scoreboard players get #i {NS}.tmp
+function {NS}:ui/page_take with storage {NS}:tmp a
+scoreboard players add #i {NS}.tmp 1
+function {NS}:ui/page_loop
+""")
+    pack.fn("ui/page_empty", f'$data modify storage {NS}:tmp pg.body append value {{type:"minecraft:plain_message",width:300,contents:{{text:"$(empty)",color:"gold",bold:true}}}}')
+    pack.fn("ui/page_take", f"$data modify storage {NS}:tmp pg.body append from storage {NS}:tmp list[$(i)]")
+    # confirmation 창은 아래 두 버튼이 화면 하단에 고정된다.
+    # (이 창에서 ESC 는 '다음' 버튼 동작이 되므로 막고, 목록 위/아래의 [메뉴][이름 검색][닫기] 링크를 쓴다)
+    page_dialog = {
+        "type": "minecraft:confirmation",
+        "title": {"text": "$(title)  ($(p)/$(pages) 쪽)", "color": "gold"},
+        "body": "$(body)",
+        "can_close_with_escape": False,
+        "yes": {"label": "◀ 이전", "action": {"type": "run_command", "command": f"/trigger {NS} set $(prev)"}},
+        "no": {"label": "다음 ▶", "action": {"type": "run_command", "command": f"/trigger {NS} set $(next)"}},
+    }
+    pack.fn("ui/page_show", "$dialog show @s " + snbt(page_dialog).replace('"body":"$(body)"', '"body":$(body)'))
+
+    pack.fn("ui/adv_page", f"""
+scoreboard players operation #p {NS}.tmp = #v {NS}.tmp
+scoreboard players remove #p {NS}.tmp {T_ADV}
+scoreboard players set #size {NS}.tmp {PAGE_ADV}
+scoreboard players set #base {NS}.tmp {T_ADV}
+data modify storage {NS}:tmp list set value []
+function {NS}:gen/adv_list
+data modify storage {NS}:tmp pg set value {{title:"남은 발전과제",sub:"아직 달성하지 못한 발전과제:",empty:"★ 모두 완료했습니다! ★"}}
+function {NS}:ui/list_page
+""")
+    pack.fn("ui/item_page", f"""
+scoreboard players operation #p {NS}.tmp = #v {NS}.tmp
+scoreboard players remove #p {NS}.tmp {T_ITEM}
+scoreboard players set #size {NS}.tmp {PAGE_ITEM}
+scoreboard players set #base {NS}.tmp {T_ITEM}
+data modify storage {NS}:tmp list set value []
+function {NS}:gen/item_list
+data modify storage {NS}:tmp pg set value {{title:"남은 아이템",sub:"아직 액자에 전시하지 않은 아이템:",empty:"★ 모두 완료했습니다! ★"}}
+function {NS}:ui/list_page
+""")
+    pack.fn("ui/mob_page", f"""
+scoreboard players operation #p {NS}.tmp = #v {NS}.tmp
+scoreboard players remove #p {NS}.tmp {T_MOB}
+scoreboard players set #size {NS}.tmp {PAGE_MOB}
+scoreboard players set #base {NS}.tmp {T_MOB}
+data modify storage {NS}:tmp list set value []
+function {NS}:gen/mob_list
+data modify storage {NS}:tmp pg set value {{title:"남은 몹",sub:"아직 전시 구역에 없는 몹:",empty:"★ 모두 완료했습니다! ★"}}
+function {NS}:ui/list_page
+""")
+    pack.fn("ui/log_page", f"""
+scoreboard players operation #p {NS}.tmp = #v {NS}.tmp
+scoreboard players remove #p {NS}.tmp {T_LOG}
+scoreboard players set #size {NS}.tmp {PAGE_LOG}
+scoreboard players set #base {NS}.tmp {T_LOG}
+data modify storage {NS}:tmp list set value []
+data modify storage {NS}:tmp list set from storage {NS}:log list
+data modify storage {NS}:tmp pg set value {{title:"달성 기록 (최근 순)",sub:"기록된 첫 달성:",empty:"아직 기록이 없습니다."}}
+function {NS}:ui/list_page
+""")
+    pack.fn("ui/playtime", [
+        f"tag @s add {NS}.caller",
+        "tellraw @s " + msg({"text": "접속 중인 플레이어의 플레이타임:", "color": "yellow"}),
+        f"execute as @a run function {NS}:pt/update",
+        f"execute as @a run tellraw @a[tag={NS}.caller] " + snbt([
+            {"text": "  - ", "color": "gray"}, {"selector": "@s", "color": "aqua"}, {"text": "   "},
+            {"score": {"name": "@s", "objective": f"{NS}.pth"}, "color": "white"}, {"text": "시간 ", "color": "white"},
+            {"score": {"name": "@s", "objective": f"{NS}.ptm"}, "color": "white"}, {"text": "분", "color": "white"}]),
+        "tellraw @s " + snbt({"text": "  (Tab 키를 누르면 이름 옆에서도 볼 수 있어요)", "color": "dark_gray"}),
+        f"tag @s remove {NS}.caller",
+        "dialog clear @s",
+    ])
+    pack.fn("ui/detail", f"""
+scoreboard players operation #k {NS}.tmp = #v {NS}.tmp
+scoreboard players remove #k {NS}.tmp {T_DETAIL}
+function {NS}:gen/detail_dispatch
+""")
+    pack.fn("ui/detail_show", f"""
+execute store result score #len {NS}.tmp run data get storage {NS}:tmp list
+scoreboard players remove #len {NS}.tmp 1
+execute store result storage {NS}:tmp dt.n int 1 run scoreboard players get #len {NS}.tmp
+data modify storage {NS}:tmp dt.list set from storage {NS}:tmp list
+execute if score #len {NS}.tmp matches 0 run data modify storage {NS}:tmp dt.list set value [{{text:"★ 모두 완료! ★",color:"gold",bold:true}}]
+function {NS}:ui/detail_show2 with storage {NS}:tmp dt
+""")
+    detail_dialog = {
+        "type": "minecraft:multi_action",
+        "title": "$(title)",
+        "body": [
+            {"type": "minecraft:plain_message", "contents": {"text": "남은 조건 $(n) / $(total)개", "color": "yellow"}},
+            {"type": "minecraft:plain_message", "contents": "$(list)", "width": 400},
+        ],
+        "actions": [btn("세부 진행도 목록", T_DETAIL_MENU), btn("메뉴", T_MENU)],
+        "columns": 2,
+        "exit_action": close_btn("gui.done"),
+    }
+    dj = snbt(detail_dialog).replace('"title":"$(title)"', '"title":$(title)').replace('"contents":"$(list)"', '"contents":$(list)')
+    pack.fn("ui/detail_show2", "$dialog show @s " + dj)
+
+    # settings
+    pack.fn("ui/settings", f"""
+data modify storage {NS}:tmp s set value {{shared:"꺼짐",name:"꺼짐",ann:"꺼짐",show:"꺼짐",pttab:"꺼짐"}}
+execute if score #show_areas {NS}.cfg matches 1 run data modify storage {NS}:tmp s.show set value "켜짐"
+execute if score #pt_tab {NS}.cfg matches 1 run data modify storage {NS}:tmp s.pttab set value "켜짐"
+execute if score #shared {NS}.cfg matches 1 run data modify storage {NS}:tmp s.shared set value "켜짐"
+execute if score #need_name {NS}.cfg matches 1 run data modify storage {NS}:tmp s.name set value "켜짐"
+execute if score #announce {NS}.cfg matches 1 run data modify storage {NS}:tmp s.ann set value "켜짐"
+execute store result storage {NS}:tmp s.areas int 1 if entity @e[type=minecraft:marker,tag={NS}.area]
+function {NS}:ui/settings_show with storage {NS}:tmp s
+""")
+
+    def sline(label, val, note):
+        return {"type": "minecraft:plain_message", "width": 320, "contents": [
+            {"text": label, "color": "yellow"}, {"text": val, "color": "white", "bold": True},
+            {"text": note, "color": "gray"}]}
+    settings_dialog = {
+        "type": "minecraft:multi_action",
+        "title": {"text": "설정 (관리자 전용)", "color": "gold"},
+        "body": [
+            sline("발전과제 공유: ", "$(shared)", "  (켜면 한 명이 달성한 과제가 접속한 모두에게 지급)"),
+            sline("몹 이름표 필수: ", "$(name)", "  (켜면 이름표 붙인 몹만 전시로 인정)"),
+            sline("새 전시 알림: ", "$(ann)", "  (새 아이템/몹이 기록되면 채팅 알림)"),
+            sline("전시 구역: ", "$(areas)곳", "  · 테두리 표시 $(show)  (직육면체 안의 몹을 기록)"),
+            sline("탭 목록 플레이타임: ", "$(pttab)", ""),
+            {"type": "minecraft:plain_message", "width": 320,
+             "contents": {"text": "※ 아래 버튼은 OP(관리자) 권한이 있어야 작동합니다.", "color": "red"}},
+        ],
+        "actions": [
+            cmd_btn("발전과제 공유 켜기/끄기", f"/function {NS}:admin/toggle_shared"),
+            cmd_btn("몹 이름표 필수 켜기/끄기", f"/function {NS}:admin/toggle_name"),
+            cmd_btn("새 전시 알림 켜기/끄기", f"/function {NS}:admin/toggle_announce"),
+            cmd_btn("구역 테두리 표시 켜기/끄기", f"/function {NS}:admin/toggle_show", "구역의 직육면체 테두리를 끌 때까지 계속 보여줍니다"),
+            cmd_btn("구역 목록 보기 (채팅)", f"/function {NS}:admin/area_list"),
+            cmd_btn("여기 중심 구역 추가 (32×32, 높이 16)", f"/function {NS}:admin/area_add {{w:32,h:16}}", "발밑 한 칸 아래부터 높이 16, 가로·세로 32블록"),
+            cmd_btn("여기 중심 구역 추가 (64×64, 높이 32)", f"/function {NS}:admin/area_add {{w:64,h:32}}", "발밑 한 칸 아래부터 높이 32, 가로·세로 64블록"),
+            cmd_btn("꼭짓점 1 지정 (발밑)", f"/function {NS}:admin/area_corner1", "구역의 한쪽 모서리 끝(바닥)에 서서 누르세요"),
+            cmd_btn("꼭짓점 2 지정 → 구역 생성", f"/function {NS}:admin/area_corner2", "대각선 반대쪽 모서리 끝(천장 높이)에 서서 누르세요"),
+            cmd_btn("지금 서 있는 구역 삭제", f"/function {NS}:admin/area_remove"),
+            cmd_btn("탭 목록 플레이타임 켜기/끄기", f"/function {NS}:admin/toggle_pttab"),
+            cmd_btn("도전 타이머 처음부터", f"/function {NS}:admin/confirm_timer_reset", "‘플레이 시작 후’ 시간을 0부터 다시 셉니다"),
+            cmd_btn("아이템 기록 재검사", f"/function {NS}:admin/confirm_rescan_items"),
+            cmd_btn("몹 기록 재검사", f"/function {NS}:admin/confirm_rescan_mobs"),
+        ],
+        "columns": 2,
+        "exit_action": btn("메뉴로", T_MENU),
+    }
+    pack.fn("ui/settings_show", "$dialog show @s " + snbt(settings_dialog))
+
+    # ---------------- admin
+    reopen = f"execute if entity @s[type=minecraft:player] run function {NS}:ui/settings"
+    for key, name, on_text, off_text in [
+        ("shared", "shared", "발전과제 공유 모드 켜짐 — 한 명이 달성하면 접속한 모두에게 지급됩니다.", "발전과제 공유 모드 꺼짐 — 각자 따로 달성합니다. (이미 지급된 과제는 그대로 남습니다)"),
+        ("need_name", "name", "몹 이름표 필수 켜짐 — 이름표를 붙인 몹만 전시로 인정합니다.", "몹 이름표 필수 꺼짐 — 구역 안의 몹은 모두 인정합니다."),
+        ("announce", "announce", "새 전시 알림 켜짐", "새 전시 알림 꺼짐"),
+        ("show_areas", "show", "구역 테두리 표시 켜짐 — 끌 때까지 계속 보입니다.", "구역 테두리 표시 꺼짐"),
+        ("pt_tab", "pttab", "탭(Tab) 목록 플레이타임 표시 켜짐", "탭(Tab) 목록 플레이타임 표시 꺼짐"),
+    ]:
+        pack.fn(f"admin/toggle_{name}", [
+            f"execute if score #{key} {NS}.cfg matches 1 run return run function {NS}:admin/set_{name} {{v:0}}",
+            f"function {NS}:admin/set_{name} {{v:1}}",
+        ])
+        pack.fn(f"admin/set_{name}", [
+            f"$scoreboard players set #{key} {NS}.cfg $(v)",
+            f"execute if score #{key} {NS}.cfg matches 1 run tellraw @a " + msg({"text": on_text, "color": "green"}),
+            f"execute if score #{key} {NS}.cfg matches 0 run tellraw @a " + msg({"text": off_text, "color": "yellow"}),
+        ] + ([f"execute if score #shared {NS}.cfg matches 1 run function {NS}:adv/sync"] if key == "shared" else [])
+          + ([f"execute if score #pt_tab {NS}.cfg matches 1 run scoreboard objectives setdisplay list {NS}.pt",
+              f"execute if score #pt_tab {NS}.cfg matches 0 run scoreboard objectives setdisplay list"] if key == "pt_tab" else [])
+          + [reopen])
+
+    caller_on = f"tag @s add {NS}.caller"
+    caller_off = f"tag @s remove {NS}.caller"
+    close_dlg = "execute if entity @s[type=minecraft:player] run dialog clear @s"
+    # 구역 = 직육면체. 마커는 가장 작은 모서리(블록 경계)에 있고, 크기는 점수 dx/dy/dz (= 칸 수 - 1)
+    pack.fn("admin/area_add", [
+        f"$scoreboard players set #w {NS}.tmp $(w)",
+        f"$scoreboard players set #h {NS}.tmp $(h)",
+        f"execute unless score #w {NS}.tmp matches 1..1024 run return run tellraw @s " + msg({"text": "가로·세로(w)는 1~1024 사이로 정하세요.", "color": "red"}),
+        f"execute unless score #h {NS}.tmp matches 1..512 run return run tellraw @s " + msg({"text": "높이(h)는 1~512 사이로 정하세요.", "color": "red"}),
+        f"scoreboard players operation #dx {NS}.tmp = #w {NS}.tmp",
+        f"scoreboard players remove #dx {NS}.tmp 1",
+        f"scoreboard players operation #dz {NS}.tmp = #dx {NS}.tmp",
+        f"scoreboard players operation #dy {NS}.tmp = #h {NS}.tmp",
+        f"scoreboard players remove #dy {NS}.tmp 1",
+        f"scoreboard players operation #hw {NS}.tmp = #w {NS}.tmp",
+        f"scoreboard players operation #hw {NS}.tmp /= #c2 {NS}.stat",
+        f"execute store result storage {NS}:tmp ad.hw int 1 run scoreboard players get #hw {NS}.tmp",
+        caller_on,
+        f"function {NS}:admin/area_add2 with storage {NS}:tmp ad",
+        caller_off,
+        reopen,
+    ])
+    pack.fn("admin/area_add2", f"$execute align xyz positioned ~-$(hw) ~-1 ~-$(hw) summon minecraft:marker run function {NS}:admin/area_init")
+    pack.fn("admin/area_init", [
+        f"tag @s add {NS}.area",
+        f"tag @s add {NS}.box",
+        *[f"scoreboard players operation @s {NS}.d{a} = #d{a} {NS}.tmp" for a in "xyz"],
+        f"scoreboard players set #show_areas {NS}.cfg 1",
+        *[l for a in "xyz" for l in (
+            f"scoreboard players operation #s{a} {NS}.tmp = #d{a} {NS}.tmp",
+            f"scoreboard players add #s{a} {NS}.tmp 1",
+            f"execute store result storage {NS}:tmp ad.s{a} int 1 run scoreboard players get #s{a} {NS}.tmp")],
+        f"function {NS}:admin/area_init_msg with storage {NS}:tmp ad",
+    ])
+    pack.fn("admin/area_init_msg", f"$tellraw @a[tag={NS}.caller] " + msg(
+        {"text": "전시 구역을 추가했습니다: 가로 $(sx) × 세로 $(sz) × 높이 $(sy) 블록 (테두리 표시 켜짐)", "color": "green"}))
+    pack.fn("admin/area_corner1", [
+        f"kill @e[type=minecraft:marker,tag={NS}.p1]",
+        f"execute align xyz summon minecraft:marker run tag @s add {NS}.p1",
+        "tellraw @s " + msg({"text": "꼭짓점 1을 발밑 블록으로 지정했습니다(초록 반짝임). 대각선 반대쪽 끝으로 가서 ‘꼭짓점 2’를 누르세요.", "color": "green"}),
+        "tellraw @s " + snbt({"text": "  → 꼭짓점 2 지정하기 (클릭)", "color": "aqua", "underlined": True,
+                              "click_event": {"action": "run_command", "command": f"/function {NS}:admin/area_corner2"}}),
+        close_dlg,
+    ])
+    pack.fn("admin/area_corner2", [
+        f"execute unless entity @e[type=minecraft:marker,tag={NS}.p1] run return run function {NS}:admin/area_corner_err",
+        f"execute align xyz summon minecraft:marker run tag @s add {NS}.p2",
+        *[f"execute store result score #{a}1 {NS}.tmp run data get entity @e[type=minecraft:marker,tag={NS}.p1,limit=1] Pos[{i}]" for i, a in enumerate("xyz")],
+        *[f"execute store result score #{a}2 {NS}.tmp run data get entity @e[type=minecraft:marker,tag={NS}.p2,limit=1] Pos[{i}]" for i, a in enumerate("xyz")],
+        f"kill @e[type=minecraft:marker,tag={NS}.p1]",
+        f"kill @e[type=minecraft:marker,tag={NS}.p2]",
+        *[l for a in "xyz" for l in (
+            f"scoreboard players operation #m{a} {NS}.tmp = #{a}1 {NS}.tmp",
+            f"scoreboard players operation #m{a} {NS}.tmp < #{a}2 {NS}.tmp",
+            f"scoreboard players operation #d{a} {NS}.tmp = #{a}1 {NS}.tmp",
+            f"scoreboard players operation #d{a} {NS}.tmp -= #{a}2 {NS}.tmp",
+            f"execute if score #d{a} {NS}.tmp matches ..-1 run scoreboard players operation #d{a} {NS}.tmp *= #cm1 {NS}.stat",
+            f"execute store result storage {NS}:tmp ad.{a} int 1 run scoreboard players get #m{a} {NS}.tmp")],
+        caller_on,
+        f"function {NS}:admin/area_corner_make with storage {NS}:tmp ad",
+        caller_off,
+        reopen,
+    ])
+    pack.fn("admin/area_corner_err", [
+        "tellraw @s " + msg({"text": "먼저 ‘꼭짓점 1 지정’을 눌러 한쪽 끝을 정하세요.", "color": "red"}),
+        reopen,
+    ])
+    pack.fn("admin/area_corner_make", f"$execute positioned $(x).0 $(y).0 $(z).0 summon minecraft:marker run function {NS}:admin/area_init")
+    pack.fn("admin/area_remove", [
+        f"tag @e[type=minecraft:marker] remove {NS}.del",
+        caller_on,
+        f"execute as @e[type=minecraft:marker,tag={NS}.box] at @s run function {NS}:admin/area_remove_chk",
+        caller_off,
+        f"execute unless entity @e[type=minecraft:marker,tag={NS}.del] run tellraw @s " + msg({"text": "지금 서 있는 곳은 어떤 구역 안도 아닙니다. 지울 구역 안으로 들어가서 누르세요.", "color": "red"}),
+        f"execute if entity @e[type=minecraft:marker,tag={NS}.del] run tellraw @s " + msg({"text": "지금 서 있는 전시 구역을 삭제했습니다.", "color": "yellow"}),
+        f"kill @e[type=minecraft:marker,tag={NS}.del]",
+        reopen,
+    ])
+    pack.fn("admin/area_remove_chk", [
+        *[f"execute store result storage {NS}:tmp rc.d{a} int 1 run scoreboard players get @s {NS}.d{a}" for a in "xyz"],
+        f"function {NS}:admin/area_remove_chk2 with storage {NS}:tmp rc",
+    ])
+    pack.fn("admin/area_remove_chk2", f"$execute if entity @a[tag={NS}.caller,dx=$(dx),dy=$(dy),dz=$(dz)] run tag @s add {NS}.del")
+    pack.fn("admin/area_clear", [
+        f"kill @e[type=minecraft:marker,tag={NS}.area]",
+        f"kill @e[type=minecraft:marker,tag={NS}.p1]",
+        "tellraw @s " + msg({"text": "(로딩된) 전시 구역을 모두 삭제했습니다.", "color": "yellow"}),
+    ])
+    pack.fn("admin/area_list", [
+        f"execute unless entity @e[type=minecraft:marker,tag={NS}.area] run tellraw @s " + msg({"text": "설정된 전시 구역이 없습니다. (멀리 있어 로딩되지 않은 구역은 안 보일 수 있어요)", "color": "red"}),
+        f"execute if entity @e[type=minecraft:marker,tag={NS}.area] run tellraw @s " + msg({"text": "전시 구역 목록 (좌표 클릭 → 이동 명령 입력):", "color": "yellow"}),
+        caller_on,
+        f"execute as @e[type=minecraft:marker,tag={NS}.box] run function {NS}:admin/area_print",
+        caller_off,
+        close_dlg,
+    ])
+    pack.fn("admin/area_print", [
+        *[f"execute store result storage {NS}:tmp ap.{a} int 1 run data get entity @s Pos[{i}]" for i, a in enumerate("xyz")],
+        *[l for a in "xyz" for l in (
+            f"scoreboard players operation #s{a} {NS}.tmp = @s {NS}.d{a}",
+            f"scoreboard players add #s{a} {NS}.tmp 1",
+            f"execute store result storage {NS}:tmp ap.s{a} int 1 run scoreboard players get #s{a} {NS}.tmp")],
+        f"function {NS}:admin/area_print_msg with storage {NS}:tmp ap",
+    ])
+    pack.fn("admin/area_print_msg", f"$tellraw @a[tag={NS}.caller] " + snbt([
+        {"text": "  - 모서리 ", "color": "gray"},
+        {"text": "$(x) $(y) $(z)", "color": "aqua", "underlined": True,
+         "click_event": {"action": "suggest_command", "command": "/tp @s $(x) $(y) $(z)"}},
+        {"text": "  크기 $(sx)×$(sz), 높이 $(sy)", "color": "gray"}]))
+    pack.fn("admin/area_show", f"function {NS}:admin/set_show {{v:1}}")
+    pack.fn("admin/area_migrate", f"""
+tag @s add {NS}.box
+execute store result storage {NS}:tmp mg.r int 1 run scoreboard players get @s {NS}.r
+scoreboard players operation @s {NS}.dx = @s {NS}.r
+scoreboard players operation @s {NS}.dx *= #c2 {NS}.stat
+scoreboard players operation @s {NS}.dy = @s {NS}.dx
+scoreboard players operation @s {NS}.dz = @s {NS}.dx
+function {NS}:admin/area_migrate2 with storage {NS}:tmp mg
+""")
+    pack.fn("admin/area_migrate2", "$execute align xyz positioned ~-$(r) ~-$(r) ~-$(r) run tp @s ~ ~ ~")
+    pack.fn("admin/confirm_timer_reset", "dialog show @s " + snbt({
+        "type": "minecraft:confirmation",
+        "title": {"text": "도전 타이머 처음부터", "color": "red"},
+        "body": {"type": "minecraft:plain_message", "width": 300,
+                 "contents": "‘플레이 시작 후’ 시간을 0부터 다시 셉니다. 이미 기록된 달성 시간은 그대로 남습니다."},
+        "yes": cmd_btn("처음부터", f"/function {NS}:admin/timer_reset"),
+        "no": btn("취소", T_SETTINGS),
+    }))
+    pack.fn("admin/timer_reset", [
+        f"stopwatch restart {NS}:play",
+        "tellraw @a " + msg({"text": "도전 타이머를 처음부터 다시 시작했습니다.", "color": "yellow"}),
+        reopen,
+    ])
+
+    pack.fn("admin/rescan_items", [
+        f"data modify storage {NS}:data found set value {{}}",
+        f"scoreboard players set #items {NS}.stat 0",
+        f"tag @e[type=#{NS}:frames] remove {NS}.seen",
+        f"scoreboard players set #announce_bak {NS}.cfg 0",
+        f"scoreboard players operation #announce_bak {NS}.cfg = #announce {NS}.cfg",
+        f"scoreboard players set #announce {NS}.cfg 0",
+        f"execute as @e[type=#{NS}:frames] if items entity @s contents * run function {NS}:items/frame_new",
+        f"scoreboard players operation #announce {NS}.cfg = #announce_bak {NS}.cfg",
+        "tellraw @a " + msg({"text": "아이템 기록을 다시 검사했습니다: ", "color": "yellow"},
+                            {"score": {"name": "#items", "objective": f"{NS}.stat"}, "color": "aqua"},
+                            {"text": " / ", "color": "gray"},
+                            {"score": {"name": "#items_total", "objective": f"{NS}.stat"}, "color": "gray"}),
+        reopen,
+    ])
+    pack.fn("admin/rescan_mobs", [
+        f"data modify storage {NS}:data mobs set value {{}}",
+        f"scoreboard players set #mobs {NS}.stat 0",
+        f"tag @e remove {NS}.mob_seen",
+        f"scoreboard players operation #announce_bak {NS}.cfg = #announce {NS}.cfg",
+        f"scoreboard players set #announce {NS}.cfg 0",
+        f"execute as @e[type=minecraft:marker,tag={NS}.box] at @s run function {NS}:mobs/scan_area",
+        f"scoreboard players operation #announce {NS}.cfg = #announce_bak {NS}.cfg",
+        "tellraw @a " + msg({"text": "몹 기록을 다시 검사했습니다: ", "color": "yellow"},
+                            {"score": {"name": "#mobs", "objective": f"{NS}.stat"}, "color": "aqua"},
+                            {"text": " / ", "color": "gray"},
+                            {"score": {"name": "#mobs_total", "objective": f"{NS}.stat"}, "color": "gray"}),
+        reopen,
+    ])
+    pack.fn("admin/uninstall", [
+        f"kill @e[type=minecraft:marker,tag={NS}.area]",
+        f"tag @e remove {NS}.seen",
+        f"tag @e remove {NS}.mob_seen",
+        f"schedule clear {NS}:slow",
+        f"schedule clear {NS}:draw",
+        f"kill @e[type=minecraft:marker,tag={NS}.p1]",
+        f"execute if score #pt_tab {NS}.cfg matches 1 run scoreboard objectives setdisplay list",
+        *[f"scoreboard objectives remove {NS}.{o}" for o in ("dx", "dy", "dz", "pt", "pth", "ptm")],
+        f"scoreboard objectives remove {NS}",
+        f"scoreboard objectives remove {NS}.stat",
+        f"scoreboard objectives remove {NS}.adv",
+        f"scoreboard objectives remove {NS}.cfg",
+        f"scoreboard objectives remove {NS}.tmp",
+        f"scoreboard objectives remove {NS}.r",
+        "tellraw @s " + msg({"text": "점수판/구역을 정리했습니다. 이제 ", "color": "yellow"},
+                            {"text": f"/datapack disable \"file/{PACK_NAME}.zip\"", "color": "aqua"},
+                            {"text": " 를 실행하세요. (기록은 storage 에 남아 있어 다시 설치하면 복구됩니다)", "color": "yellow"}),
+    ])
+    help_lines = [
+        ("/trigger museum", "메뉴 열기 (누구나)"),
+        (f"/function {NS}:search/run {{q:\"다이아\"}}", "이름 검색 (채팅으로)"),
+        (f"/function {NS}:admin/toggle_shared", "발전과제 공유 모드 켜기/끄기"),
+        (f"/function {NS}:admin/area_add {{w:40,h:20}}", "현재 위치 중심으로 직육면체 구역 추가 (w=가로세로, h=높이)"),
+        (f"/function {NS}:admin/area_corner1", "꼭짓점 1 지정 (발밑 블록)"),
+        (f"/function {NS}:admin/area_corner2", "꼭짓점 2 지정 → 두 꼭짓점 사이를 구역으로"),
+        (f"/function {NS}:admin/area_list", "전시 구역 목록"),
+        (f"/function {NS}:admin/toggle_show", "구역 테두리 표시 켜기/끄기 (켜면 끌 때까지 계속)"),
+        (f"/function {NS}:admin/area_remove", "지금 서 있는 구역 삭제"),
+        (f"/function {NS}:admin/toggle_pttab", "탭 목록 플레이타임 켜기/끄기"),
+        (f"/function {NS}:admin/timer_reset", "도전 타이머 처음부터"),
+        (f"/function {NS}:admin/area_clear", "모든 구역 삭제"),
+        (f"/function {NS}:admin/toggle_name", "몹 이름표 필수 켜기/끄기"),
+        (f"/function {NS}:admin/toggle_announce", "새 전시 알림 켜기/끄기"),
+        (f"/function {NS}:admin/rescan_items", "아이템 기록 재검사"),
+        (f"/function {NS}:admin/rescan_mobs", "몹 기록 재검사"),
+        (f"/function {NS}:admin/uninstall", "제거 준비"),
+    ]
+    pack.fn("admin/help", ["tellraw @s " + msg({"text": "관리자 명령어 (클릭하면 입력됩니다)", "color": "yellow"})] + [
+        "tellraw @s " + snbt([{"text": "  " + c, "color": "aqua", "click_event": {"action": "suggest_command", "command": c}},
+                               {"text": "  " + d, "color": "gray"}]) for c, d in help_lines])
+
+    # ---------------- generated data
+    bars = [{"f": "■" * i, "e": "■" * (10 - i)} for i in range(11)]
+    init = [f"data modify storage {NS}:data bars set value {snbt(bars)}",
+            f"data modify storage {NS}:data item_index set value {{}}",
+            f"execute unless data storage {NS}:data found run data modify storage {NS}:data found set value {{}}",
+            f"execute unless data storage {NS}:data mobs run data modify storage {NS}:data mobs set value {{}}"]
+    for i in range(0, len(items), 100):
+        chunk = {x["id"]: {"n": x["n"], "k": x["k"], "id": x["id"]} for x in items[i:i + 100]}
+        init.append(f"data modify storage {NS}:data item_index merge value {snbt(chunk)}")
+    init += [f"scoreboard players set #items_total {NS}.stat {len(items)}",
+             f"scoreboard players set #mobs_total {NS}.stat {len(mobs)}",
+             f"scoreboard players set #adv_total {NS}.stat {len(advs)}"]
+    pack.fn("gen/init_data", init)
+
+    pack.fn("gen/recount_items", [f"scoreboard players set #items {NS}.stat 0"] + [
+        f'execute if data storage {NS}:data found."{x["id"]}" run scoreboard players add #items {NS}.stat 1' for x in items])
+    pack.fn("gen/recount_mobs", [f"scoreboard players set #mobs {NS}.stat 0"] + [
+        f'execute if data storage {NS}:data mobs."{x["id"]}" run scoreboard players add #mobs {NS}.stat 1' for x in mobs])
+
+    pack.fn("gen/item_list", [
+        f'execute unless data storage {NS}:data found."{x["id"]}" run data modify storage {NS}:tmp list append value ' + snbt({
+            "type": "minecraft:item", "item": {"id": x["id"]},
+            "description": {"contents": [{"text": f"#{x['n']}  ", "color": "gray"},
+                                         {"translate": x["k"], "fallback": short(x["id"]), "color": "white"}], "width": 250},
+            "show_tooltip": True}) for x in items])
+
+    pack.fn("gen/mob_list", [
+        f'execute unless data storage {NS}:data mobs."{x["id"]}" run data modify storage {NS}:tmp list append value ' + snbt({
+            "type": "minecraft:item", "item": {"id": x["icon"]},
+            "description": {"contents": [{"text": f"#{x['n']}  ", "color": "gray"},
+                                         {"translate": x["k"], "fallback": short(x["id"]), "color": "white"}], "width": 250},
+            "show_tooltip": False}) for x in mobs])
+
+    pack.fn("gen/mob_identify", [
+        f'execute if entity @s[type={x["id"]}] run return run function {NS}:mobs/found ' + snbt({"id": x["id"], "n": x["n"], "k": x["k"], "icon": x["icon"]})
+        for x in mobs])
+
+    frame_color = {"task": "yellow", "goal": "aqua", "challenge": "light_purple"}
+    adv_list, adv_count, adv_sync, adv_sync_c = [], [f"scoreboard players set @s {NS}.adv 0"], [], []
+    for a in advs:
+        d = a["display"]
+        title = dict(d["title"]) if isinstance(d["title"], dict) else {"text": str(d["title"])}
+        title["color"] = frame_color.get(d.get("frame", "task"), "yellow")
+        desc = dict(d["description"]) if isinstance(d["description"], dict) else {"text": str(d["description"])}
+        desc["color"] = "gray"
+        tab = dict(m["tab_title"].get(a["tab"], {"text": a["tab"]}))
+        tab["color"] = "dark_gray"
+        contents = [{"text": "["}, tab, {"text": "] ", "color": "dark_gray"}, title, {"text": "  "}, desc]
+        if a["detail"]:
+            contents.append({"text": "  (세부 진행도 있음)", "color": "dark_aqua"})
+        contents[0]["color"] = "dark_gray"
+        sel = f"advancements={{{a['id']}=true}}"
+        adv_list.append(f"execute unless entity @s[{sel}] run data modify storage {NS}:tmp list append value " + snbt({
+            "type": "minecraft:item", "item": d["icon"],
+            "description": {"contents": contents, "width": 300}, "show_tooltip": False}))
+        adv_count.append(f"execute if entity @s[{sel}] run scoreboard players add @s {NS}.adv 1")
+        tkey = d["title"].get("translate", a["id"]) if isinstance(d["title"], dict) else a["id"]
+        adv_sync.append(
+            f"execute if entity @a[{sel},limit=1] if entity @a[advancements={{{a['id']}=false}},limit=1] run function {NS}:adv/share "
+            + snbt({"id": a["id"], "t": tkey}))
+        if a["sync_criteria"]:
+            for c in a["criteria"]:
+                pred = adv_pred(a["id"], c)
+                adv_sync_c.append(f"execute as @a if predicate {snbt(pred)} run advancement grant @a only {a['id']} {c}")
+    pack.fn("gen/adv_list", adv_list)
+    log_adv = []
+    for a in advs:
+        t = a["display"]["title"]
+        tkey2 = t.get("translate", a["id"]) if isinstance(t, dict) else a["id"]
+        rec = {"t": "a", "id": a["id"], "k": tkey2, "item": a["display"]["icon"], "label": "발전과제"}
+        log_adv.append(f'execute unless data storage {NS}:log map."a:{a["id"]}" if entity @a[advancements={{{a["id"]}=true}},limit=1] run function {NS}:log/record_with {snbt(rec)}')
+    pack.fn("gen/log_adv", log_adv)
+    backfill = []
+    for x in items:
+        rec = {"t": "i", "id": x["id"], "k": x["k"], "item": {"id": x["id"]}, "label": f"아이템 #{x['n']}"}
+        backfill.append(f'execute if data storage {NS}:data found."{x["id"]}" run function {NS}:log/record_with {snbt(rec)}')
+    for x in mobs:
+        rec = {"t": "m", "id": x["id"], "k": x["k"], "item": {"id": x["icon"]}, "label": f"몹 #{x['n']}"}
+        backfill.append(f'execute if data storage {NS}:data mobs."{x["id"]}" run function {NS}:log/record_with {snbt(rec)}')
+    backfill.append(f"function {NS}:gen/log_adv")
+    pack.fn("gen/log_backfill", backfill)
+    pack.fn("gen/adv_count", adv_count)
+    pack.fn("gen/adv_sync", adv_sync)
+    pack.fn("gen/adv_sync_criteria", adv_sync_c or ["# none"])
+
+    dispatch = []
+    for i, a in enumerate(detail_advs):
+        k = i + 1
+        dispatch.append(f"execute if score #k {NS}.tmp matches {k} run return run function {NS}:gen/detail/{k}")
+        lines = [f'data modify storage {NS}:tmp list set value [{{text:""}}]']
+        for c in a["criteria"]:
+            pred = adv_pred(a["id"], c)
+            lab = criterion_label(a, c, lang)
+            lab["color"] = "white"
+            lab["extra"] = [{"text": "   ", "color": "gray"}]
+            lines.append(f"execute unless predicate {snbt(pred)} run data modify storage {NS}:tmp list append value {snbt(lab)}")
+        title = dict(a["display"]["title"])
+        title["color"] = "gold"
+        lines.append(f"data modify storage {NS}:tmp dt set value {snbt({'title': title, 'total': len(a['criteria'])})}")
+        lines.append(f"function {NS}:ui/detail_show")
+        pack.fn(f"gen/detail/{k}", lines)
+    dispatch.append(f"function {NS}:ui/detail_menu")
+    pack.fn("gen/detail_dispatch", dispatch)
+
+    generate_search(m, pack)
+    return items, mobs, advs, detail_advs
+
+
+def generate_search(m, pack):
+    import hashlib
+    import re
+    ko, lang = m["ko"], m["lang"]
+    entries, idx = {}, {}
+
+    def add_entry(ref, t, rid, k, item, label, tooltip):
+        en = lang.get(k, short(rid))
+        entries[str(ref)] = {"t": t, "id": rid, "k": k, "fb": en.replace('"', "'"), "item": item,
+                             "label": label, "tt": "true" if tooltip else "false"}
+        names = set()
+        kn = ko.get(k, "").replace(" ", "").lower()
+        for i in range(len(kn)):
+            for j in range(i + 1, min(len(kn), i + 12) + 1):
+                names.add(kn[i:j])
+        for tok in re.split(r"[\s_\-'.:]+", (en + " " + short(rid)).lower()):
+            for j in range(2, len(tok) + 1):
+                names.add(tok[:j])
+        for whole in (re.sub(r"[\s_\-'.:]+", "", en.lower()), short(rid).replace("_", "")):
+            for j in range(2, len(whole) + 1):
+                names.add(whole[:j])
+        # 초성: 단어 시작마다 최대 5글자 (예: 다이아몬드 곡괭이 → ㄷㅇㅇㅁㄷ…, ㄱㄱㅇ)
+        words = [w for w in ko.get(k, "").split(" ") if w]
+        cho_s, starts = "", []
+        for w in words:
+            starts.append(len(cho_s))
+            for ch in w:
+                if "가" <= ch <= "힣":
+                    cho_s += CHO[(ord(ch) - 0xAC00) // 588]
+        for st in starts:
+            for j in range(st + 1, min(len(cho_s), st + 5) + 1):
+                names.add(cho_s[st:j])
+        for s in names:
+            if '"' in s or "\\" in s:
+                continue
+            idx.setdefault(s, []).append(ref)
+    for x in m["items"]:
+        add_entry(x["n"], "i", x["id"], x["k"], {"id": x["id"]}, f"#{x['n']}", True)
+    for x in m["mobs"]:
+        add_entry(10000 + x["n"], "m", x["id"], x["k"], {"id": x["icon"]}, f"몹 #{x['n']}", False)
+    for i, a in enumerate(m["advs"]):
+        t = a["display"]["title"]
+        k = t.get("translate", a["id"]) if isinstance(t, dict) else a["id"]
+        add_entry(20000 + i + 1, "a", a["id"], k, a["display"]["icon"], "발전과제", False)
+
+    body = {"idx": {k: sorted(set(v)) for k, v in idx.items()}, "e": entries}
+    digest = hashlib.sha1(json.dumps(body, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:12]
+    lines = [f'execute if data storage {NS}:search {{v:"{digest}"}} run return 0',
+             f"data modify storage {NS}:search idx set value {{}}",
+             f"data modify storage {NS}:search e set value {{}}",
+             f"data modify storage {NS}:search cho set value {snbt([''] + list(CHO))}",
+             f"data modify storage {NS}:search lower set value {snbt({c: c.lower() for c in 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'})}"]
+
+    def ia(v):
+        return "[I;" + ",".join(str(x) for x in v) + "]"
+    keys = sorted(body["idx"])
+    for i in range(0, len(keys), 400):
+        part = ",".join(f"{json.dumps(k, ensure_ascii=False)}:{ia(body['idx'][k])}" for k in keys[i:i + 400])
+        lines.append(f"data modify storage {NS}:search idx merge value {{{part}}}")
+    ek = sorted(entries, key=int)
+    for i in range(0, len(ek), 200):
+        lines.append(f"data modify storage {NS}:search e merge value {snbt({k: entries[k] for k in ek[i:i + 200]})}")
+    lines.append(f'data modify storage {NS}:search v set value "{digest}"')
+    pack.fn("gen/search_index", lines)
+
+    # 검색 창 (입력칸)
+    pack.fn("ui/search", "dialog show @s " + snbt({
+        "type": "minecraft:confirmation",
+        "title": {"text": "이름 검색", "color": "gold"},
+        "body": {"type": "minecraft:plain_message", "width": 300, "contents": [
+            {"text": "아이템·몹·발전과제 이름의 일부를 입력하세요.\n", "color": "white"},
+            {"text": "예: 다이아, 구리, 유황, 좀비, diamond\n", "color": "gray"},
+            {"text": "※ 글자 검색은 OP(치트) 권한이 필요합니다. 권한이 없으면 메뉴의 ‘이름 검색’(초성)을 쓰세요.", "color": "dark_gray"}]},
+        "inputs": [{"type": "minecraft:text", "key": "q", "label": "검색어", "width": 250, "max_length": 32}],
+        "yes": {"label": "검색", "action": {"type": "minecraft:dynamic/run_command",
+                                             "template": f'/function {NS}:search/run {{q:"$(q)"}}'}},
+        "no": btn("취소", T_MENU),
+    }))
+
+    pack.fn("search/run", f"""
+$data modify storage {NS}:tmp sq set value {{raw:"$(q)",out:""}}
+execute store result score #ql {NS}.tmp run data get storage {NS}:tmp sq.raw
+scoreboard players set #qi {NS}.tmp 0
+function {NS}:search/norm
+data modify storage {NS}:tmp res set value []
+execute unless data storage {NS}:tmp sq{{out:""}} run function {NS}:search/lookup with storage {NS}:tmp sq
+function {NS}:search/show
+""")
+    pack.fn("search/norm", f"""
+execute if score #qi {NS}.tmp >= #ql {NS}.tmp run return 0
+execute store result storage {NS}:tmp sq.i int 1 run scoreboard players get #qi {NS}.tmp
+scoreboard players add #qi {NS}.tmp 1
+execute store result storage {NS}:tmp sq.j int 1 run scoreboard players get #qi {NS}.tmp
+function {NS}:search/norm_char with storage {NS}:tmp sq
+function {NS}:search/norm
+""")
+    pack.fn("search/norm_char", f"""
+$data modify storage {NS}:tmp sq.c set string storage {NS}:tmp sq.raw $(i) $(j)
+execute if data storage {NS}:tmp sq{{c:" "}} run return 0
+data modify storage {NS}:tmp sq.lc set from storage {NS}:tmp sq.c
+function {NS}:search/norm_lower with storage {NS}:tmp sq
+function {NS}:search/norm_cat with storage {NS}:tmp sq
+""")
+    pack.fn("search/norm_lower", f'$data modify storage {NS}:tmp sq.lc set from storage {NS}:search lower."$(c)"')
+    pack.fn("search/norm_cat", f'$data modify storage {NS}:tmp sq.out set value "$(out)$(lc)"')
+    pack.fn("search/lookup", f'$data modify storage {NS}:tmp res set from storage {NS}:search idx."$(out)"')
+    header = {"type": "minecraft:plain_message", "width": 320, "contents": [
+        {"text": "결과 $(len)개  ", "color": "yellow"}, {"text": "✔ 완료  ", "color": "green"},
+        {"text": "✘ 남음     ", "color": "red"}] + nav_links()}
+    pack.fn("search/show", f"""
+execute store result score #len {NS}.tmp run data get storage {NS}:tmp res
+scoreboard players operation #end {NS}.tmp = #len {NS}.tmp
+execute if score #end {NS}.tmp matches {SEARCH_MAX + 1}.. run scoreboard players set #end {NS}.tmp {SEARCH_MAX}
+data modify storage {NS}:tmp pg set value {{}}
+data modify storage {NS}:tmp pg.q set from storage {NS}:tmp sq.raw
+execute store result storage {NS}:tmp pg.len int 1 run scoreboard players get #len {NS}.tmp
+function {NS}:search/header with storage {NS}:tmp pg
+scoreboard players set #i {NS}.tmp 0
+function {NS}:search/loop
+execute if score #len {NS}.tmp matches 0 run data modify storage {NS}:tmp pg.body append value {{type:"minecraft:plain_message",width:300,contents:{{text:"검색 결과가 없습니다. 더 짧게, 띄어쓰기 없이 입력해 보세요.",color:"gray"}}}}
+execute if score #len {NS}.tmp matches {SEARCH_MAX + 1}.. run data modify storage {NS}:tmp pg.body append value {{type:"minecraft:plain_message",width:300,contents:{{text:"결과가 많아 앞의 {SEARCH_MAX}개만 표시했습니다. 더 자세히 입력해 보세요.",color:"gray"}}}}
+function {NS}:search/show_dialog with storage {NS}:tmp pg
+""")
+    pack.fn("search/header", f"$data modify storage {NS}:tmp pg.body set value [{snbt(header)}]")
+
+    # ---------------- 초성 검색 (OP 불필요: 모든 입력을 /trigger 숫자로 주고받음)
+    decode = [f"data modify storage {NS}:tmp pg set value {{}}",
+              f"scoreboard players operation #S {NS}.tmp = #v {NS}.tmp",
+              f"scoreboard players remove #S {NS}.tmp {T_CHO}",
+              f"scoreboard players set #L {NS}.tmp 0",
+              f"scoreboard players set #wl {NS}.tmp {CHO_W[0] * 20}",
+              f'data modify storage {NS}:tmp sq set value {{raw:"",out:""}}']
+    for w in CHO_W:
+        decode += [
+            f"scoreboard players operation #c {NS}.tmp = #S {NS}.tmp",
+            f"scoreboard players set #k {NS}.tmp {w}",
+            f"scoreboard players operation #c {NS}.tmp /= #k {NS}.tmp",
+            f"scoreboard players set #k {NS}.tmp 20",
+            f"scoreboard players operation #c {NS}.tmp %= #k {NS}.tmp",
+            f"execute if score #c {NS}.tmp matches 1.. run scoreboard players set #wl {NS}.tmp {w}",
+            f"execute if score #c {NS}.tmp matches 1.. run scoreboard players add #L {NS}.tmp 1",
+            f"execute if score #c {NS}.tmp matches 1.. run function {NS}:cho/addch",
+        ]
+    for i, w in enumerate(CHO_W):
+        decode.append(f"execute if score #L {NS}.tmp matches {i} run scoreboard players set #wn {NS}.tmp {w}")
+    decode += [
+        # 지우기(⌫): 마지막 글자 자리를 0으로
+        f"scoreboard players operation #bk {NS}.tmp = #S {NS}.tmp",
+        f"scoreboard players operation #k {NS}.tmp = #wl {NS}.tmp",
+        f"scoreboard players set #t {NS}.tmp 20",
+        f"execute if score #L {NS}.tmp matches 1.. run scoreboard players operation #k {NS}.tmp *= #t {NS}.tmp",
+        f"scoreboard players operation #bk {NS}.tmp /= #k {NS}.tmp",
+        f"scoreboard players operation #bk {NS}.tmp *= #k {NS}.tmp",
+        f"scoreboard players add #bk {NS}.tmp {T_CHO}",
+        f"execute store result storage {NS}:tmp pg.bk int 1 run scoreboard players get #bk {NS}.tmp",
+        f"scoreboard players operation #base {NS}.tmp = #S {NS}.tmp",
+        f"scoreboard players add #base {NS}.tmp {T_CHO}",
+        f'data modify storage {NS}:tmp kb set value [{{text:""}}]',
+        f"function {NS}:gen/cho_keys",
+        f"data modify storage {NS}:tmp res set value []",
+        f'execute unless data storage {NS}:tmp sq{{out:""}} run function {NS}:search/lookup with storage {NS}:tmp sq',
+        f"function {NS}:cho/show",
+    ]
+    pack.fn("cho/open", decode)
+    pack.fn("cho/addch", f"""
+execute store result storage {NS}:tmp sq.ci int 1 run scoreboard players get #c {NS}.tmp
+function {NS}:cho/addch2 with storage {NS}:tmp sq
+""")
+    pack.fn("cho/addch2", f"""
+$data modify storage {NS}:tmp sq.lc set from storage {NS}:search cho[$(ci)]
+function {NS}:search/norm_cat with storage {NS}:tmp sq
+""")
+    keys = [f"execute if score #L {NS}.tmp matches 5.. run return 0",
+            f"scoreboard players operation #t {NS}.tmp = #base {NS}.tmp"]
+    for ch in CHO:
+        keys += [f"scoreboard players operation #t {NS}.tmp += #wn {NS}.tmp",
+                 f"execute store result storage {NS}:tmp kp.v int 1 run scoreboard players get #t {NS}.tmp",
+                 f'data modify storage {NS}:tmp kp.ch set value "{ch}"',
+                 f"function {NS}:cho/key with storage {NS}:tmp kp"]
+    pack.fn("gen/cho_keys", keys)
+    pack.fn("cho/key", f"$data modify storage {NS}:tmp kb append value " + snbt(
+        {"text": " $(ch) ", "color": "aqua", "bold": True,
+         "click_event": {"action": "run_command", "command": f"/trigger {NS} set $(v)"},
+         "hover_event": {"action": "show_text", "value": "‘$(ch)’ 추가"}}))
+
+    def link2(label, value, color="aqua"):
+        return {"text": label, "color": color, "underlined": True,
+                "click_event": {"action": "run_command", "command": f"/trigger {NS} set {value}"}}
+    pack.fn("cho/show", f"""
+execute store result score #len {NS}.tmp run data get storage {NS}:tmp res
+scoreboard players operation #end {NS}.tmp = #len {NS}.tmp
+execute if score #end {NS}.tmp matches {SEARCH_MAX + 1}.. run scoreboard players set #end {NS}.tmp {SEARCH_MAX}
+data modify storage {NS}:tmp pg.q set from storage {NS}:tmp sq.out
+execute if data storage {NS}:tmp sq{{out:""}} run data modify storage {NS}:tmp pg.q set value "(아직 없음)"
+execute store result storage {NS}:tmp pg.len int 1 run scoreboard players get #len {NS}.tmp
+data modify storage {NS}:tmp pg.kb set from storage {NS}:tmp kb
+function {NS}:cho/header with storage {NS}:tmp pg
+execute if score #L {NS}.tmp matches 5.. run data modify storage {NS}:tmp pg.body insert 2 value {{type:"minecraft:plain_message",width:320,contents:{{text:"초성은 5글자까지 입력할 수 있어요. ⌫ 로 지우세요.",color:"gray"}}}}
+scoreboard players set #i {NS}.tmp 0
+function {NS}:search/loop
+execute if data storage {NS}:tmp sq{{out:""}} run data modify storage {NS}:tmp pg.body append value {{type:"minecraft:plain_message",width:320,contents:{{text:"찾을 이름의 초성(첫 자음)을 차례로 누르세요.  예) 다이아몬드 → ㄷ ㅇ ㅇ,  유황 → ㅇ ㅎ,  곡괭이 → ㄱ ㄱ ㅇ",color:"gray"}}}}
+execute unless data storage {NS}:tmp sq{{out:""}} if score #len {NS}.tmp matches 0 run data modify storage {NS}:tmp pg.body append value {{type:"minecraft:plain_message",width:300,contents:{{text:"결과가 없습니다. ⌫ 로 한 글자 지워 보세요.",color:"gray"}}}}
+execute if score #len {NS}.tmp matches {SEARCH_MAX + 1}.. run data modify storage {NS}:tmp pg.body append value {{type:"minecraft:plain_message",width:300,contents:{{text:"결과가 많아 앞의 {SEARCH_MAX}개만 표시했습니다. 초성을 더 눌러 좁혀 보세요.",color:"gray"}}}}
+function {NS}:cho/show_dialog with storage {NS}:tmp pg
+""")
+    cho_head = [
+        {"type": "minecraft:plain_message", "width": 320, "contents": [
+            {"text": "입력: ", "color": "gray"}, {"text": "$(q)", "color": "yellow", "bold": True},
+            {"text": "     결과 $(len)개  ", "color": "gray"}, {"text": "✔ 완료 ", "color": "green"}, {"text": "✘ 남음", "color": "red"}]},
+        {"type": "minecraft:plain_message", "width": 320, "contents": "$(kb)"},
+        {"type": "minecraft:plain_message", "width": 320, "contents": [
+            {"text": ""}, link2("처음부터", T_CHO), {"text": "   "}, link2("글자로 검색 (OP)", T_SEARCH),
+            {"text": "   "}, link2("메뉴", T_MENU), {"text": "   "}, link2("닫기", T_CLOSE, "gray")]},
+    ]
+    pack.fn("cho/header", f"$data modify storage {NS}:tmp pg.body set value "
+            + snbt(cho_head).replace('"contents":"$(kb)"', '"contents":$(kb)'))
+    pack.fn("cho/show_dialog", "$dialog show @s " + snbt({
+        "type": "minecraft:confirmation",
+        "title": {"text": "이름 검색 (초성)", "color": "gold"},
+        "body": "$(body)",
+        "yes": {"label": "⌫ 한 글자 지우기", "action": {"type": "run_command", "command": f"/trigger {NS} set $(bk)"}},
+        "no": btn("메뉴", T_MENU),
+    }).replace('"body":"$(body)"', '"body":$(body)'))
+    pack.fn("search/loop", f"""
+execute if score #i {NS}.tmp >= #end {NS}.tmp run return 0
+execute store result storage {NS}:tmp a.i int 1 run scoreboard players get #i {NS}.tmp
+function {NS}:search/take with storage {NS}:tmp a
+scoreboard players add #i {NS}.tmp 1
+function {NS}:search/loop
+""")
+    pack.fn("search/take", f"""
+$execute store result storage {NS}:tmp a.r int 1 run data get storage {NS}:tmp res[$(i)]
+function {NS}:search/entry with storage {NS}:tmp a
+""")
+    pack.fn("search/entry", f"""
+$data modify storage {NS}:tmp cur set from storage {NS}:search e."$(r)"
+data modify storage {NS}:tmp cur.mark set value "✘"
+data modify storage {NS}:tmp cur.mc set value "red"
+execute if data storage {NS}:tmp cur{{t:"i"}} run function {NS}:search/st_item with storage {NS}:tmp cur
+execute if data storage {NS}:tmp cur{{t:"m"}} run function {NS}:search/st_mob with storage {NS}:tmp cur
+execute if data storage {NS}:tmp cur{{t:"a"}} run function {NS}:search/st_adv with storage {NS}:tmp cur
+data modify storage {NS}:tmp cur.when set value ""
+function {NS}:search/when with storage {NS}:tmp cur
+function {NS}:search/append with storage {NS}:tmp cur
+""")
+    pack.fn("search/when", f'$data modify storage {NS}:tmp cur.when set from storage {NS}:log map."$(t):$(id)".s')
+    done = f'data modify storage {NS}:tmp cur merge value {{mark:"✔",mc:"green"}}'
+    pack.fn("search/st_item", f'$execute if data storage {NS}:data found."$(id)" run {done}')
+    pack.fn("search/st_mob", f'$execute if data storage {NS}:data mobs."$(id)" run {done}')
+    pack.fn("search/st_adv", f"$execute if entity @s[advancements={{$(id)=true}}] run {done}")
+    pack.fn("search/append", "$data modify storage " + NS + ":tmp pg.body append value " + snbt({
+        "type": "minecraft:item", "item": "$(item)",
+        "description": {"contents": [{"text": "$(mark) ", "color": "$(mc)", "bold": True},
+                                     {"text": "$(label)  ", "color": "gray"},
+                                     {"translate": "$(k)", "fallback": "$(fb)", "color": "white"},
+                                     {"text": "   $(when)", "color": "dark_aqua"}], "width": 300},
+        "show_tooltip": "$(tt)"}).replace('"item":"$(item)"', '"item":$(item)').replace('"show_tooltip":"$(tt)"', '"show_tooltip":$(tt)'))
+    pack.fn("search/show_dialog", "$dialog show @s " + snbt({
+        "type": "minecraft:confirmation",
+        "title": {"text": "‘$(q)’ 검색 결과", "color": "gold"},
+        "body": "$(body)",
+        "yes": btn("다시 검색", T_SEARCH),
+        "no": btn("메뉴", T_MENU),
+    }).replace('"body":"$(body)"', '"body":$(body)'))
+
+
+def write_checklists(m, dist):
+    with open(os.path.join(dist, "checklist_items.csv"), "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["번호", "아이템 ID", "영어 이름"])
+        for x in m["items"]:
+            w.writerow([x["n"], x["id"], x["en"]])
+    with open(os.path.join(dist, "checklist_mobs.csv"), "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["번호", "엔티티 ID", "영어 이름"])
+        for x in m["mobs"]:
+            w.writerow([x["n"], x["id"], x["en"]])
+    lang = m["lang"]
+    with open(os.path.join(dist, "checklist_advancements.csv"), "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["탭", "발전과제 ID", "영어 이름", "설명"])
+        for a in m["advs"]:
+            t = a["display"]["title"]
+            dsc = a["display"]["description"]
+            w.writerow([a["tab"], a["id"],
+                        lang.get(t.get("translate", ""), str(t)) if isinstance(t, dict) else t,
+                        lang.get(dsc.get("translate", ""), str(dsc)) if isinstance(dsc, dict) else dsc])
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--jar", default=os.path.join(ROOT, "tools", "server", "server.jar"))
+    ap.add_argument("--version", default=None, help='예: 26.4 또는 latest — 모장 공식 서버에서 server.jar 를 자동으로 받음')
+    ap.add_argument("--java", default=None)
+    ap.add_argument("--out", default=os.path.join(ROOT, "dist"))
+    args = ap.parse_args()
+    if args.version:
+        args.jar = download_server(args.version)
+    if not os.path.exists(args.jar):
+        sys.exit(f"server.jar 를 찾을 수 없습니다: {args.jar}")
+    java = args.java or find_java()
+
+    ver, out, lang = extract(args.jar, java)
+    print(f"[2/3] 목록 정리 중 (MC {ver['id']}, data pack format {ver['pack_version']['data_major']}.{ver['pack_version']['data_minor']})")
+    m = build_model(ver, out, lang)
+    m["ko"] = load_ko(ver["id"])
+    os.makedirs(args.out, exist_ok=True)
+    pack = Pack(os.path.join(args.out, PACK_NAME))
+    items, mobs, advs, detail = generate(m, pack)
+    for p in list(pack.files):
+        if p.endswith(".mcfunction"):
+            pack.files[p] = pack.files[p].replace('dialog show @s {"type":', 'dialog show @s {"after_action":"none","pause":false,"type":')
+        elif "/dialog/" in p:
+            d = json.loads(pack.files[p])
+            d["after_action"] = "none"
+            d["pause"] = False
+            pack.files[p] = json.dumps(d, ensure_ascii=False, indent=2) + "\n"
+    pack.write()
+    zpath = os.path.join(args.out, PACK_NAME + ".zip")
+    with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
+        for p, c in sorted(pack.files.items()):
+            z.writestr(p, c)
+    try:
+        write_checklists(m, args.out)
+    except PermissionError as e:
+        print(f"      ! CSV 목록을 쓰지 못했습니다 (엑셀 등에서 열려 있음): {e.filename}")
+    print(f"[3/3] 완료: 아이템 {len(items)}개 · 몹 {len(mobs)}종 · 발전과제 {len(advs)}개 (세부 진행도 {len(detail)}개)")
+    print(f"      → {pack.root}")
+    print(f"      → {zpath}")
+
+
+if __name__ == "__main__":
+    main()

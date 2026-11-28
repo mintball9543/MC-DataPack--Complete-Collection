@@ -1,0 +1,67 @@
+# 박물관 전시 목록에서 뺄 엔티티
+# - 한 줄에 하나씩, "minecraft:" 는 생략 가능, '#' 뒤는 주석, '*' 와일드카드 가능
+# - 줄을 지우면(또는 앞에 # 을 붙이면) 그 엔티티도 전시 목록에 들어갑니다.
+# 목록을 고친 뒤 generator/build.bat 을 다시 실행하면 데이터팩에 반영됩니다.
+
+player
+
+# 서바이벌에서 만날 수 없거나 전시가 불가능한 몹
+giant
+illusioner
+ender_dragon
+
+# ---- 생물이 아닌 엔티티 (전시하고 싶으면 줄을 지우세요) ----
+*_boat
+*_chest_boat
+bamboo_raft
+bamboo_chest_raft
+minecart
+chest_minecart
+furnace_minecart
+hopper_minecart
+tnt_minecart
+spawner_minecart
+command_block_minecart
+armor_stand
+mannequin
+item_frame
+glow_item_frame
+painting
+end_crystal
+leash_knot
+cushion
+
+# ---- 투사체/기술용 엔티티 ----
+area_effect_cloud
+arrow
+spectral_arrow
+trident
+snowball
+egg
+ender_pearl
+eye_of_ender
+experience_bottle
+experience_orb
+fireball
+small_fireball
+dragon_fireball
+wither_skull
+shulker_bullet
+llama_spit
+wind_charge
+breeze_wind_charge
+splash_potion
+lingering_potion
+firework_rocket
+fishing_bobber
+evoker_fangs
+lightning_bolt
+falling_block
+tnt
+item
+marker
+interaction
+block_display
+item_display
+text_display
+ominous_item_spawner

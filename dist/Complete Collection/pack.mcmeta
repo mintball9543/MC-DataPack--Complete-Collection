@@ -6,14 +6,14 @@
         "color": "gold"
       },
       {
-        "text": "v1.0.0 · MC 26.3",
+        "text": "v1.1.1 · MC 26.4",
         "color": "gray"
       }
     ],
     "min_format": [
-      121,
+      129,
       0
     ],
-    "max_format": 121
+    "max_format": 129
   }
 }

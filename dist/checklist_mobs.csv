@@ -26,63 +26,64 @@
 25,minecraft:evoker,Evoker
 26,minecraft:fox,Fox
 27,minecraft:frog,Frog
-28,minecraft:ghast,Ghast
-29,minecraft:happy_ghast,Happy Ghast
-30,minecraft:glow_squid,Glow Squid
-31,minecraft:goat,Goat
-32,minecraft:guardian,Guardian
-33,minecraft:hoglin,Hoglin
-34,minecraft:horse,Horse
-35,minecraft:husk,Husk
-36,minecraft:iron_golem,Iron Golem
-37,minecraft:llama,Llama
-38,minecraft:magma_cube,Magma Cube
-39,minecraft:mooshroom,Mooshroom
-40,minecraft:mule,Mule
-41,minecraft:nautilus,Nautilus
-42,minecraft:ocelot,Ocelot
-43,minecraft:panda,Panda
-44,minecraft:parched,Parched
-45,minecraft:parrot,Parrot
-46,minecraft:phantom,Phantom
-47,minecraft:pig,Pig
-48,minecraft:piglin,Piglin
-49,minecraft:piglin_brute,Piglin Brute
-50,minecraft:pillager,Pillager
-51,minecraft:polar_bear,Polar Bear
-52,minecraft:pufferfish,Pufferfish
-53,minecraft:rabbit,Rabbit
-54,minecraft:ravager,Ravager
-55,minecraft:salmon,Salmon
-56,minecraft:sheep,Sheep
-57,minecraft:shulker,Shulker
-58,minecraft:silverfish,Silverfish
-59,minecraft:skeleton,Skeleton
-60,minecraft:skeleton_horse,Skeleton Horse
-61,minecraft:slime,Slime
-62,minecraft:sniffer,Sniffer
-63,minecraft:snow_golem,Snow Golem
-64,minecraft:spider,Spider
-65,minecraft:squid,Squid
-66,minecraft:stray,Stray
-67,minecraft:strider,Strider
-68,minecraft:sulfur_cube,Sulfur Cube
-69,minecraft:tadpole,Tadpole
-70,minecraft:trader_llama,Trader Llama
-71,minecraft:tropical_fish,Tropical Fish
-72,minecraft:turtle,Turtle
-73,minecraft:vex,Vex
-74,minecraft:villager,Villager
-75,minecraft:vindicator,Vindicator
-76,minecraft:wandering_trader,Wandering Trader
-77,minecraft:warden,Warden
-78,minecraft:witch,Witch
-79,minecraft:wither,Wither
-80,minecraft:wither_skeleton,Wither Skeleton
-81,minecraft:wolf,Wolf
-82,minecraft:zoglin,Zoglin
-83,minecraft:zombie,Zombie
-84,minecraft:zombie_horse,Zombie Horse
-85,minecraft:zombie_nautilus,Zombie Nautilus
-86,minecraft:zombie_villager,Zombie Villager
-87,minecraft:zombified_piglin,Zombified Piglin
+28,minecraft:frostbite,Frostbite
+29,minecraft:ghast,Ghast
+30,minecraft:happy_ghast,Happy Ghast
+31,minecraft:glow_squid,Glow Squid
+32,minecraft:goat,Goat
+33,minecraft:guardian,Guardian
+34,minecraft:hoglin,Hoglin
+35,minecraft:horse,Horse
+36,minecraft:husk,Husk
+37,minecraft:iron_golem,Iron Golem
+38,minecraft:llama,Llama
+39,minecraft:magma_cube,Magma Cube
+40,minecraft:mooshroom,Mooshroom
+41,minecraft:mule,Mule
+42,minecraft:nautilus,Nautilus
+43,minecraft:ocelot,Ocelot
+44,minecraft:panda,Panda
+45,minecraft:parched,Parched
+46,minecraft:parrot,Parrot
+47,minecraft:phantom,Phantom
+48,minecraft:pig,Pig
+49,minecraft:piglin,Piglin
+50,minecraft:piglin_brute,Piglin Brute
+51,minecraft:pillager,Pillager
+52,minecraft:polar_bear,Polar Bear
+53,minecraft:pufferfish,Pufferfish
+54,minecraft:rabbit,Rabbit
+55,minecraft:ravager,Ravager
+56,minecraft:salmon,Salmon
+57,minecraft:sheep,Sheep
+58,minecraft:shulker,Shulker
+59,minecraft:silverfish,Silverfish
+60,minecraft:skeleton,Skeleton
+61,minecraft:skeleton_horse,Skeleton Horse
+62,minecraft:slime,Slime
+63,minecraft:sniffer,Sniffer
+64,minecraft:snow_golem,Snow Golem
+65,minecraft:spider,Spider
+66,minecraft:squid,Squid
+67,minecraft:stray,Stray
+68,minecraft:strider,Strider
+69,minecraft:sulfur_cube,Sulfur Cube
+70,minecraft:tadpole,Tadpole
+71,minecraft:trader_llama,Trader Llama
+72,minecraft:tropical_fish,Tropical Fish
+73,minecraft:turtle,Turtle
+74,minecraft:vex,Vex
+75,minecraft:villager,Villager
+76,minecraft:vindicator,Vindicator
+77,minecraft:wandering_trader,Wandering Trader
+78,minecraft:warden,Warden
+79,minecraft:witch,Witch
+80,minecraft:wither,Wither
+81,minecraft:wither_skeleton,Wither Skeleton
+82,minecraft:wolf,Wolf
+83,minecraft:zoglin,Zoglin
+84,minecraft:zombie,Zombie
+85,minecraft:zombie_horse,Zombie Horse
+86,minecraft:zombie_nautilus,Zombie Nautilus
+87,minecraft:zombie_villager,Zombie Villager
+88,minecraft:zombified_piglin,Zombified Piglin

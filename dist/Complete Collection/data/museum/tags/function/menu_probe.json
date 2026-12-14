@@ -1,0 +1,8 @@
+{
+  "values": [
+    {
+      "id": "museum:menu_probe",
+      "required": false
+    }
+  ]
+}

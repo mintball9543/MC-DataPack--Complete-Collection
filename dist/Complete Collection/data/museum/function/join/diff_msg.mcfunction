@@ -1,0 +1,1 @@
+$tellraw @s [{"text":"[박물관] ","color":"gold"},{"text":"지난 접속 이후 새로 달성: ","color":"gray"},{"text":"발전과제 +$(da)","color":"yellow"},{"text":" (공유)","color":"dark_gray"},{"text":" · ","color":"dark_gray"},{"text":"아이템 +$(di)","color":"aqua"},{"text":" · ","color":"dark_gray"},{"text":"몹 +$(dm)","color":"green"}]

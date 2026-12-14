@@ -16,7 +16,7 @@ story,minecraft:story/enter_the_end,The End?,Enter the End Portal
 story,minecraft:story/obtain_armor,Suit Up,Protect yourself with a piece of iron armor
 story,minecraft:story/deflect_arrow,"Not Today, Thank You",Deflect a projectile with a Shield
 nether,minecraft:nether/root,Nether,Bring summer clothes
-nether,minecraft:nether/distract_piglin,Oh Shiny,Distract Piglins with gold
+nether,minecraft:nether/distract_piglin,"Oooh, Shiny!",Distract Piglins with gold
 nether,minecraft:nether/fast_travel,Subspace Bubble,Use the Nether to travel 7 km in the Overworld
 nether,minecraft:nether/find_bastion,Those Were the Days,Enter a Bastion Remnant
 nether,minecraft:nether/loot_bastion,War Pigs,Loot a Chest in a Bastion Remnant
@@ -65,6 +65,7 @@ adventure,minecraft:adventure/throw_trident,A Throwaway Joke,"Throw a Trident at
 Note: Throwing away your only weapon is not a good idea."
 adventure,minecraft:adventure/very_very_frightening,Very Very Frightening,Strike a Villager with lightning
 adventure,minecraft:adventure/totem_of_undying,Postmortal,Use a Totem of Undying to cheat death
+adventure,minecraft:adventure/what_goes_around_comes_around,What Goes Around Comes Around,Kill a Frostbite using an Ice Ball
 adventure,minecraft:adventure/lightning_rod_with_villager_no_fire,Surge Protector,Protect a Villager from an undesired shock without starting a fire
 adventure,minecraft:adventure/minecraft_trials_edition,Minecraft: Trial(s) Edition,Step foot in a Trial Chamber
 adventure,minecraft:adventure/blowback,Blowback,Kill a Breeze with a deflected Breeze-shot Wind Charge
@@ -126,4 +127,4 @@ husbandry,minecraft:husbandry/complete_catalogue,A Complete Catalogue,Tame all C
 husbandry,minecraft:husbandry/remove_wolf_armor,Shear Brilliance,Remove Wolf Armor from a Wolf using Shears
 husbandry,minecraft:husbandry/repair_wolf_armor,Good as New,Fully repair damaged Wolf Armor using Armadillo Scutes
 husbandry,minecraft:husbandry/whole_pack,The Whole Pack,Tame one of each Wolf variant
-husbandry,minecraft:husbandry/uh_oh,Uh Oh,Have a Sulfur Cube absorb a TNT block
+husbandry,minecraft:husbandry/uh_oh,Uh-Oh,Have a Sulfur Cube absorb a TNT block

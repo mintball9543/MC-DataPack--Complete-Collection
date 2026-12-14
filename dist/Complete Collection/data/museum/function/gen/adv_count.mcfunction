@@ -64,6 +64,7 @@ execute if entity @s[advancements={minecraft:adventure/spear_many_mobs=true}] ru
 execute if entity @s[advancements={minecraft:adventure/throw_trident=true}] run scoreboard players add @s museum.adv 1
 execute if entity @s[advancements={minecraft:adventure/very_very_frightening=true}] run scoreboard players add @s museum.adv 1
 execute if entity @s[advancements={minecraft:adventure/totem_of_undying=true}] run scoreboard players add @s museum.adv 1
+execute if entity @s[advancements={minecraft:adventure/what_goes_around_comes_around=true}] run scoreboard players add @s museum.adv 1
 execute if entity @s[advancements={minecraft:adventure/lightning_rod_with_villager_no_fire=true}] run scoreboard players add @s museum.adv 1
 execute if entity @s[advancements={minecraft:adventure/minecraft_trials_edition=true}] run scoreboard players add @s museum.adv 1
 execute if entity @s[advancements={minecraft:adventure/blowback=true}] run scoreboard players add @s museum.adv 1

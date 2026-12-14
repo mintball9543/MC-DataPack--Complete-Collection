@@ -26,6 +26,7 @@ execute if data storage museum:data mobs."minecraft:endermite" run scoreboard pl
 execute if data storage museum:data mobs."minecraft:evoker" run scoreboard players add #mobs museum.stat 1
 execute if data storage museum:data mobs."minecraft:fox" run scoreboard players add #mobs museum.stat 1
 execute if data storage museum:data mobs."minecraft:frog" run scoreboard players add #mobs museum.stat 1
+execute if data storage museum:data mobs."minecraft:frostbite" run scoreboard players add #mobs museum.stat 1
 execute if data storage museum:data mobs."minecraft:ghast" run scoreboard players add #mobs museum.stat 1
 execute if data storage museum:data mobs."minecraft:happy_ghast" run scoreboard players add #mobs museum.stat 1
 execute if data storage museum:data mobs."minecraft:glow_squid" run scoreboard players add #mobs museum.stat 1

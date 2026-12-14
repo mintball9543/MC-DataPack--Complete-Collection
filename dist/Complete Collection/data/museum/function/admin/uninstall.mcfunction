@@ -1,5 +1,4 @@
 kill @e[type=minecraft:marker,tag=museum.area]
-tag @e remove museum.seen
 tag @e remove museum.mob_seen
 schedule clear museum:slow
 schedule clear museum:draw
@@ -11,6 +10,10 @@ scoreboard objectives remove museum.dz
 scoreboard objectives remove museum.pt
 scoreboard objectives remove museum.pth
 scoreboard objectives remove museum.ptm
+scoreboard objectives remove museum.got
+scoreboard objectives remove museum.left
+scoreboard objectives remove museum.li
+scoreboard objectives remove museum.lm
 scoreboard objectives remove museum
 scoreboard objectives remove museum.stat
 scoreboard objectives remove museum.adv

@@ -20,11 +20,13 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SRV = os.path.join(ROOT, "tools", "testserver")
 PACK = os.path.join(ROOT, "dist", "Complete Collection")
 
-PROPS = """online-mode=false
+PROPS = """server-ip=127.0.0.1
+online-mode=false
 level-type=minecraft\\:flat
 spawn-protection=0
 max-players=2
 server-port=25599
+pause-when-empty-seconds=0
 enable-rcon=false
 motd=museum test
 view-distance=4
@@ -46,7 +48,10 @@ def main():
     if os.path.exists(dst):
         shutil.rmtree(dst)
     shutil.copytree(PACK, dst)
-    open(os.path.join(SRV, "eula.txt"), "w").write("eula=true\n")
+    eula = os.path.join(SRV, "eula.txt")
+    if not os.path.exists(eula) or "eula=true" not in open(eula).read():
+        sys.exit(f"테스트 서버를 쓰려면 Minecraft EULA(https://aka.ms/MinecraftEULA)에 직접 동의해야 합니다.\n"
+                 f"{eula} 파일에 eula=true 라고 적어 주세요.")
     open(os.path.join(SRV, "server.properties"), "w").write(PROPS)
 
     p = subprocess.Popen([java, "-Xmx2G", "-jar", jar, "nogui"], cwd=SRV, stdin=subprocess.PIPE,

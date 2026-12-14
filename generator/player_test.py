@@ -2,6 +2,7 @@
 실제로 접속하는 테스트 플레이어(봇)로 데이터팩을 검사합니다. 버전 업데이트 후 test.bat 다음에 실행하세요.
   python player_test.py            → dist 의 데이터팩으로 전체 검사
   python player_test.py 팩.zip     → 다른 zip 으로 검사
+  python player_test.py 팩.zip --jar=../tools/server/26.3/server.jar  → 다른 게임 버전 서버로 검사
 
 - 서버는 이 PC(127.0.0.1)에서만 접속할 수 있게 켭니다. 봇 접속을 위해 정품 인증은 끕니다(테스트 전용 월드).
 - tools/testserver/eula.txt 에 사용자가 직접 eula=true 를 적어 두어야 실행됩니다.
@@ -12,7 +13,8 @@ import glob, json, os, queue, re, shutil, socket, struct, subprocess, sys, threa
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRV = os.path.join(ROOT, "tools", "testserver")
-JAR = os.path.join(ROOT, "tools", "server", "server.jar")
+JAR = next((os.path.abspath(a.split("=", 1)[1]) for a in sys.argv if a.startswith("--jar=")), os.path.join(ROOT, "tools", "server", "server.jar"))
+sys.argv = [a for a in sys.argv if not a.startswith("--jar=")]
 VER = json.loads(zipfile.ZipFile(JAR).read("version.json"))
 OUT = os.path.join(ROOT, "tools", "cache", VER["id"], "out")
 PACK = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "dist", "Complete Collection.zip")
@@ -223,7 +225,7 @@ def main():
         check("rejoin: shows advancements +2 (shared) and items +1 since last time",
               len(j) == 1 and "발전과제 +2" in j[0] and "아이템 +1" in j[0] and "몹 +0" in j[0], b.chat[-4:])
         pg = [c for c in b.chat if "현재 진행률" in c]
-        check("rejoin: progress line with counts and percent", len(pg) == 1 and "%)" in pg[0] and "/88" in pg[0], pg)
+        check("rejoin: progress line with counts and percent", len(pg) == 1 and re.search(r"몹 \d+/\d+ \(\d+%\)", pg[0]) is not None, pg)
         check("shared: offline achiever's advancement given", has("BotB", "nether/root") and has("BotB", "story/mine_stone"))
         check("shared: partial criterion given", crit("BotB", "adventure/adventuring_time", "minecraft:badlands"))
         check("shared: no separate summary line on join, gamerule restored", sum("개를 받았습니다" in c for c in b.chat) == 0

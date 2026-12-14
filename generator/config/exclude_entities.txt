@@ -49,6 +49,7 @@ wither_skull
 shulker_bullet
 llama_spit
 wind_charge
+ice_ball
 breeze_wind_charge
 splash_potion
 lingering_potion

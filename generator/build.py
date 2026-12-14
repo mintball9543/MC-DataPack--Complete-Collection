@@ -24,7 +24,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HERE = os.path.dirname(os.path.abspath(__file__))
 NS = "museum"
 PACK_NAME = "Complete Collection"
-PACK_VERSION = "1.0.0"
+PACK_VERSION = "1.1.1"
 
 # 트리거 값 (scoreboard trigger "museum")
 T_MENU = 1
@@ -403,6 +403,10 @@ def generate(m, pack):
             "no": btn("취소", T_SETTINGS),
         }))
 
+    # ESC 메뉴 창은 월드 시작 때만 등록된다. 등록 안 됐으면 이 함수가 로딩에 실패해 태그가 비고, load 가 안내를 띄운다.
+    pack.fn("menu_probe", [f"execute if entity @s[tag={NS}.never] run dialog show @s {NS}:menu", "return 1"])
+    pack.json(f"data/{NS}/tags/function/menu_probe.json", {"values": [{"id": f"{NS}:menu_probe", "required": False}]})
+
     # ---------------- load / tick / slow
     pack.fn("load", f"""
 scoreboard objectives add {NS} trigger "박물관 메뉴"
@@ -417,6 +421,10 @@ scoreboard objectives add {NS}.dz dummy
 scoreboard objectives add {NS}.pt minecraft.custom:minecraft.play_time "플레이타임"
 scoreboard objectives add {NS}.pth dummy
 scoreboard objectives add {NS}.ptm dummy
+scoreboard objectives add {NS}.got dummy
+scoreboard objectives add {NS}.left minecraft.custom:minecraft.leave_game
+scoreboard objectives add {NS}.li dummy
+scoreboard objectives add {NS}.lm dummy
 execute unless score #shared {NS}.cfg matches 0..1 run scoreboard players set #shared {NS}.cfg 0
 execute unless score #need_name {NS}.cfg matches 0..1 run scoreboard players set #need_name {NS}.cfg 0
 execute unless score #announce {NS}.cfg matches 0..1 run scoreboard players set #announce {NS}.cfg 1
@@ -441,6 +449,9 @@ execute unless data storage {NS}:log started run function {NS}:log/first_install
 execute if score #pt_tab {NS}.cfg matches 1 run scoreboard objectives setdisplay list {NS}.pt
 schedule function {NS}:slow 20t replace
 schedule function {NS}:draw 10t replace
+scoreboard players set #menu_ok {NS}.tmp 0
+execute store success score #menu_ok {NS}.tmp run function #{NS}:menu_probe
+execute if score #menu_ok {NS}.tmp matches 0 run tellraw @a {msg({"text": "ESC 메뉴 버튼은 월드(서버)를 껐다 켜야 생깁니다. 다른 플레이어는 그 뒤 다시 접속하세요. (/trigger museum 은 지금도 됩니다)", "color": "yellow"})}
 tellraw @a [{{"text":"[Complete Collection] ","color":"gold"}},{{"text":"v{PACK_VERSION} (MC {ver['id']}) 로드됨 · ","color":"gray"}},{{"text":"/trigger museum","color":"yellow","click_event":{{"action":"suggest_command","command":"/trigger museum"}},"hover_event":{{"action":"show_text","value":"클릭하면 채팅창에 입력됩니다"}}}},{{"text":" 으로 메뉴 열기","color":"gray"}}]
 """)
 
@@ -448,8 +459,11 @@ tellraw @a [{{"text":"[Complete Collection] ","color":"gold"}},{{"text":"v{PACK_
 scoreboard players enable @a {NS}
 execute as @a[scores={{{NS}=1..}}] run function {NS}:ui/trigger
 execute as @a[scores={{{NS}=..-1}}] run scoreboard players set @s {NS} 0
-execute as @e[type=#{NS}:frames,tag={NS}.seen] unless items entity @s contents * run tag @s remove {NS}.seen
-execute as @e[type=#{NS}:frames,tag=!{NS}.seen] if items entity @s contents * run function {NS}:items/frame_new
+execute as @a[scores={{{NS}.left=1..}}] run function {NS}:join/mark
+execute as @a[tag=!{NS}.known] run function {NS}:join/mark
+execute as @e[type=#{NS}:frames,tag={NS}.seen,tag=!{NS}.placed,tag=!{NS}.natural] at @s if items entity @s contents * run function {NS}:items/frame_legacy
+execute as @e[type=#{NS}:frames,tag=!{NS}.empty] unless items entity @s contents * run function {NS}:items/frame_empty
+execute as @e[type=#{NS}:frames,tag=!{NS}.seen] if items entity @s contents * run function {NS}:items/frame_filled
 """)
 
     pack.fn("slow", f"""
@@ -458,8 +472,58 @@ execute as @e[type=minecraft:marker,tag={NS}.area,tag=!{NS}.box] at @s run funct
 execute as @e[type=minecraft:marker,tag={NS}.box] at @s run function {NS}:mobs/scan_area
 function {NS}:gen/log_adv
 execute as @a run function {NS}:pt/update
+scoreboard players set @a {NS}.got 0
 execute if score #shared {NS}.cfg matches 1 run function {NS}:adv/sync
+execute as @a[tag={NS}.joined] run function {NS}:join/summary
+scoreboard players operation @a {NS}.li = #items {NS}.stat
+scoreboard players operation @a {NS}.lm = #mobs {NS}.stat
 """)
+    # ---------------- 접속 안내: 지난 접속 이후 새로 생긴 것 + 현재 진행률
+    pack.fn("join/mark", f"""
+scoreboard players reset @s {NS}.left
+tag @s add {NS}.joined
+""")
+    pack.fn("join/summary", [
+        f"tag @s remove {NS}.joined",
+        f"function {NS}:gen/adv_count",
+        f"data modify storage {NS}:tmp j set value {{}}",
+        *[l for k, num, tot in (("a", f"@s {NS}.adv", f"#adv_total {NS}.stat"), ("i", f"#items {NS}.stat", f"#items_total {NS}.stat"),
+                                ("m", f"#mobs {NS}.stat", f"#mobs_total {NS}.stat")) for l in (
+            f"execute store result storage {NS}:tmp j.{k} int 1 run scoreboard players get {num}",
+            f"execute store result storage {NS}:tmp j.{k}t int 1 run scoreboard players get {tot}",
+            f"scoreboard players operation #j {NS}.tmp = {num}",
+            f"scoreboard players operation #j {NS}.tmp *= #c100 {NS}.stat",
+            f"execute if score {tot} matches 1.. run scoreboard players operation #j {NS}.tmp /= {tot}",
+            f"execute store result storage {NS}:tmp j.{k}p int 1 run scoreboard players get #j {NS}.tmp")],
+        # 처음 접속한 사람은 비교할 기록이 없으니 '새로 생긴 것' 줄을 건너뛴다
+        f"execute if entity @s[tag={NS}.known] run function {NS}:join/diff",
+        f"tag @s add {NS}.known",
+        f"function {NS}:join/progress with storage {NS}:tmp j",
+    ])
+    pack.fn("join/diff", [
+        f"scoreboard players operation #di {NS}.tmp = #items {NS}.stat",
+        f"scoreboard players operation #di {NS}.tmp -= @s {NS}.li",
+        f"scoreboard players operation #dm {NS}.tmp = #mobs {NS}.stat",
+        f"scoreboard players operation #dm {NS}.tmp -= @s {NS}.lm",
+        f"scoreboard players operation #da {NS}.tmp = @s {NS}.got",
+        f"execute store result storage {NS}:tmp j.di int 1 run scoreboard players get #di {NS}.tmp",
+        f"execute store result storage {NS}:tmp j.dm int 1 run scoreboard players get #dm {NS}.tmp",
+        f"execute store result storage {NS}:tmp j.da int 1 run scoreboard players get #da {NS}.tmp",
+        f"execute if score #di {NS}.tmp matches 0 if score #dm {NS}.tmp matches 0 if score #da {NS}.tmp matches 0 run return run tellraw @s "
+        + msg({"text": "지난 접속 이후 새로 달성된 것은 없어요.", "color": "gray"}),
+        f"function {NS}:join/diff_msg with storage {NS}:tmp j",
+    ])
+    pack.fn("join/diff_msg", "$tellraw @s " + msg(
+        {"text": "지난 접속 이후 새로 달성: ", "color": "gray"},
+        {"text": "발전과제 +$(da)", "color": "yellow"}, {"text": " (공유)", "color": "dark_gray"}, {"text": " · ", "color": "dark_gray"},
+        {"text": "아이템 +$(di)", "color": "aqua"}, {"text": " · ", "color": "dark_gray"},
+        {"text": "몹 +$(dm)", "color": "green"}))
+    pack.fn("join/progress", "$tellraw @s " + msg(
+        {"text": "현재 진행률: ", "color": "gray"},
+        {"text": "발전과제 $(a)/$(at) ($(ap)%)", "color": "yellow"}, {"text": " · ", "color": "dark_gray"},
+        {"text": "아이템 $(i)/$(it) ($(ip)%)", "color": "aqua"}, {"text": " · ", "color": "dark_gray"},
+        {"text": "몹 $(m)/$(mt) ($(mp)%)", "color": "green"},
+        {"text": "   [메뉴]", "color": "gold", "underlined": True, "click_event": {"action": "run_command", "command": f"/trigger {NS} set {T_MENU}"}}))
 
     pack.fn("draw", f"""
 schedule function {NS}:draw 10t replace
@@ -549,6 +613,80 @@ function {NS}:pt/fmt with storage {NS}:tmp pt
     pack.fn("pt/fmt", f'$scoreboard players display numberformat @s {NS}.pt fixed {{text:"$(h)시간 $(m)분",color:"yellow"}}')
 
     # ---------------- items
+    # 액자 태그
+    #   empty   : 비어 있는 상태를 확인함        seen    : 지금 들어 있는 아이템을 처리함
+    #   placed  : 빈 액자에 아이템을 넣은 것 (전시로 인정)
+    #   natural : 처음 봤을 때 이미 들어 있던 것 (엔드 시티 배의 겉날개 등, 인정 안 함)
+    pack.fn("items/frame_empty", f"""
+tag @s add {NS}.empty
+tag @s remove {NS}.seen
+tag @s remove {NS}.placed
+tag @s remove {NS}.natural
+""")
+    pack.fn("items/frame_filled", f"""
+tag @s add {NS}.seen
+execute if entity @s[tag={NS}.placed] run return 0
+execute if entity @s[tag=!{NS}.empty] run return run tag @s add {NS}.natural
+function {NS}:items/frame_placed
+""")
+    pack.fn("items/frame_placed", f"""
+tag @s add {NS}.seen
+tag @s add {NS}.placed
+tag @s remove {NS}.empty
+function {NS}:items/frame_new
+""")
+    # 서버 렉으로 액자 설치와 아이템 넣기가 같은 틱에 처리되면 '빈 상태'를 못 보므로, 우클릭 순간에도 확인한다.
+    # (자연 생성 액자는 로딩된 첫 틱에 이미 seen 이 붙어서 여기에 걸리지 않는다)
+    pack.json(f"data/{NS}/advancement/frame_use.json", {
+        "criteria": {"use": {"trigger": "minecraft:player_interacted_with_entity", "conditions": {
+            "entity": {"type": "minecraft:entity_properties", "entity": "this",
+                       "predicate": {"minecraft:entity_type": f"#{NS}:frames"}}}}},
+        "rewards": {"function": f"{NS}:items/frame_use"},
+    })
+    pack.fn("items/frame_use", f"""
+advancement revoke @s only {NS}:frame_use
+execute at @s as @e[type=#{NS}:frames,tag=!{NS}.seen,distance=..10] if items entity @s contents * run function {NS}:items/frame_placed
+""")
+    # 1.0.0 에서 기록된 액자 정리: 엔드 시티 안의 것은 자연 생성으로 보고 기록을 취소, 나머지는 직접 넣은 것으로 인정
+    in_city = snbt({"type": "minecraft:entity_properties", "entity": "this",
+                    "predicate": {"minecraft:location": {"structures": "minecraft:end_city"}}})
+    pack.fn("items/frame_legacy", f"""
+data remove storage {NS}:tmp um
+data modify storage {NS}:tmp um.id set from entity @s Item.id
+execute if predicate {in_city} run return run function {NS}:items/legacy_natural with storage {NS}:tmp um
+tag @s add {NS}.placed
+function {NS}:items/legacy_confirm with storage {NS}:tmp um
+function {NS}:items/frame_new
+""")
+    pack.fn("items/legacy_confirm", f'$data modify storage {NS}:data confirmed."$(id)" set value 1b')
+    pack.fn("items/legacy_natural", f"""
+tag @s add {NS}.natural
+$execute unless data storage {NS}:data confirmed."$(id)" if data storage {NS}:data found."$(id)" run function {NS}:items/unrecord {{id:"$(id)"}}
+""")
+    pack.fn("items/unrecord", f"""
+$data remove storage {NS}:data found."$(id)"
+scoreboard players remove #items {NS}.stat 1
+$data remove storage {NS}:log map."i:$(id)"
+$data modify storage {NS}:tmp um set from storage {NS}:data item_index."$(id)"
+function {NS}:items/unrecord2 with storage {NS}:tmp um
+""")
+    pack.fn("items/unrecord2", [
+        f'$data remove storage {NS}:log list[{{item:{{id:"$(id)"}},description:{{contents:[{{translate:"$(k)"}}]}}}}]',
+        "$tellraw @a " + msg({"text": "기록 취소: ", "color": "yellow"},
+                             {"translate": "$(k)", "fallback": "$(id)", "color": "aqua"}),
+    ])
+    # 관리자: 손에 든 아이템의 기록 취소
+    pack.fn("admin/unmark_hand", [
+        f"data remove storage {NS}:tmp um",
+        f"data modify storage {NS}:tmp um.id set from entity @s SelectedItem.id",
+        f"execute unless data storage {NS}:tmp um.id run tellraw @s " + msg({"text": "기록을 취소할 아이템을 손에 들고 누르세요.", "color": "red"}),
+        f"execute if data storage {NS}:tmp um.id run function {NS}:admin/unmark with storage {NS}:tmp um",
+        "execute if entity @s[type=minecraft:player] run dialog clear @s",
+    ])
+    pack.fn("admin/unmark", [
+        f'$execute unless data storage {NS}:data found."$(id)" run return run tellraw @s ' + msg({"text": "기록되지 않은 아이템입니다: $(id)", "color": "red"}),
+        f'$function {NS}:items/unrecord {{id:"$(id)"}}',
+    ])
     pack.fn("items/frame_new", f"""
 tag @s add {NS}.seen
 data remove storage {NS}:tmp f
@@ -604,21 +742,29 @@ function {NS}:gen/mob_identify
     ])
 
     # ---------------- advancements (shared mode)
+    # 공유된 과제/조건은 월드 저장소(museum:data team)에 남긴다.
+    # → 달성한 사람이 접속해 있지 않아도, 나중에 들어온 사람이 저장소를 기준으로 받는다.
     pack.fn("adv/sync", f"""
-function {NS}:gen/adv_sync
-execute store result score #ann {NS}.tmp run gamerule show_advancement_messages
-gamerule show_advancement_messages false
-function {NS}:gen/adv_sync_criteria
-execute if score #ann {NS}.tmp matches 1 run gamerule show_advancement_messages true
+execute unless data storage {NS}:data team.a run data modify storage {NS}:data team.a set value {{}}
+execute unless data storage {NS}:data team.c run data modify storage {NS}:data team.c set value {{}}
+function {NS}:gen/team_collect
+function {NS}:gen/team_give
+execute as @a[scores={{{NS}.got=2..}},tag=!{NS}.joined] run tellraw @s {msg({"text": "공유된 발전과제 ", "color": "gray"}, {"score": {"name": "@s", "objective": f"{NS}.got"}, "color": "yellow"}, {"text": "개를 받았습니다.", "color": "gray"})}
 """)
-    pack.fn("adv/share", [
-        f"execute store result score #ann {NS}.tmp run gamerule show_advancement_messages",
-        "gamerule show_advancement_messages false",
-        "$advancement grant @a only $(id)",
-        f"execute if score #ann {NS}.tmp matches 1 run gamerule show_advancement_messages true",
-        "$tellraw @a " + msg({"text": "공유: ", "color": "gray"},
-                             {"translate": "$(t)", "color": "yellow"},
-                             {"text": " 발전과제가 모두에게 지급되었습니다.", "color": "gray"}),
+    pack.fn("adv/team_add", [
+        f'$data modify storage {NS}:data team.a."$(id)" set value 1b',
+        "$execute if entity @a[advancements={$(id)=false},limit=1] run tellraw @a " + msg(
+            {"text": "공유: ", "color": "gray"}, {"translate": "$(t)", "color": "yellow"},
+            {"text": " 발전과제가 모두에게 지급됩니다.", "color": "gray"}),
+    ])
+    hush = [f"execute store result score #ann {NS}.tmp run gamerule show_advancement_messages",
+            "gamerule show_advancement_messages false"]
+    unhush = [f"execute if score #ann {NS}.tmp matches 1 run gamerule show_advancement_messages true"]
+    pack.fn("adv/give", hush + ["$advancement grant @s only $(id)"] + unhush + [f"scoreboard players add @s {NS}.got 1"])
+    pack.fn("adv/give_c", hush + ["$advancement grant @s only $(id) $(c)"] + unhush)
+    pack.fn("admin/team_reset", [
+        f"data remove storage {NS}:data team",
+        "tellraw @a " + msg({"text": "공유 모드에 저장된 발전과제 기록을 지웠습니다. (플레이어가 이미 받은 과제는 그대로입니다)", "color": "yellow"}),
     ])
 
     # ---------------- UI
@@ -883,7 +1029,7 @@ function {NS}:ui/settings_show with storage {NS}:tmp s
         "type": "minecraft:multi_action",
         "title": {"text": "설정 (관리자 전용)", "color": "gold"},
         "body": [
-            sline("발전과제 공유: ", "$(shared)", "  (켜면 한 명이 달성한 과제가 접속한 모두에게 지급)"),
+            sline("발전과제 공유: ", "$(shared)", "  (켜면 한 명이 달성한 과제가 모두에게 지급)"),
             sline("몹 이름표 필수: ", "$(name)", "  (켜면 이름표 붙인 몹만 전시로 인정)"),
             sline("새 전시 알림: ", "$(ann)", "  (새 아이템/몹이 기록되면 채팅 알림)"),
             sline("전시 구역: ", "$(areas)곳", "  · 테두리 표시 $(show)  (직육면체 안의 몹을 기록)"),
@@ -904,6 +1050,7 @@ function {NS}:ui/settings_show with storage {NS}:tmp s
             cmd_btn("지금 서 있는 구역 삭제", f"/function {NS}:admin/area_remove"),
             cmd_btn("탭 목록 플레이타임 켜기/끄기", f"/function {NS}:admin/toggle_pttab"),
             cmd_btn("도전 타이머 처음부터", f"/function {NS}:admin/confirm_timer_reset", "‘플레이 시작 후’ 시간을 0부터 다시 셉니다"),
+            cmd_btn("손에 든 아이템 기록 취소", f"/function {NS}:admin/unmark_hand", "잘못 기록된 아이템을 손에 들고 누르세요"),
             cmd_btn("아이템 기록 재검사", f"/function {NS}:admin/confirm_rescan_items"),
             cmd_btn("몹 기록 재검사", f"/function {NS}:admin/confirm_rescan_mobs"),
         ],
@@ -915,7 +1062,7 @@ function {NS}:ui/settings_show with storage {NS}:tmp s
     # ---------------- admin
     reopen = f"execute if entity @s[type=minecraft:player] run function {NS}:ui/settings"
     for key, name, on_text, off_text in [
-        ("shared", "shared", "발전과제 공유 모드 켜짐 — 한 명이 달성하면 접속한 모두에게 지급됩니다.", "발전과제 공유 모드 꺼짐 — 각자 따로 달성합니다. (이미 지급된 과제는 그대로 남습니다)"),
+        ("shared", "shared", "발전과제 공유 모드 켜짐 — 한 명이 달성하면 모두에게 지급됩니다. (접속 중이 아닌 사람은 다음에 들어올 때)", "발전과제 공유 모드 꺼짐 — 각자 따로 달성합니다. (이미 지급된 과제는 그대로 남습니다)"),
         ("need_name", "name", "몹 이름표 필수 켜짐 — 이름표를 붙인 몹만 전시로 인정합니다.", "몹 이름표 필수 꺼짐 — 구역 안의 몹은 모두 인정합니다."),
         ("announce", "announce", "새 전시 알림 켜짐", "새 전시 알림 꺼짐"),
         ("show_areas", "show", "구역 테두리 표시 켜짐 — 끌 때까지 계속 보입니다.", "구역 테두리 표시 꺼짐"),
@@ -1071,11 +1218,10 @@ function {NS}:admin/area_migrate2 with storage {NS}:tmp mg
     pack.fn("admin/rescan_items", [
         f"data modify storage {NS}:data found set value {{}}",
         f"scoreboard players set #items {NS}.stat 0",
-        f"tag @e[type=#{NS}:frames] remove {NS}.seen",
         f"scoreboard players set #announce_bak {NS}.cfg 0",
         f"scoreboard players operation #announce_bak {NS}.cfg = #announce {NS}.cfg",
         f"scoreboard players set #announce {NS}.cfg 0",
-        f"execute as @e[type=#{NS}:frames] if items entity @s contents * run function {NS}:items/frame_new",
+        f"execute as @e[type=#{NS}:frames,tag={NS}.placed] if items entity @s contents * run function {NS}:items/frame_new",
         f"scoreboard players operation #announce {NS}.cfg = #announce_bak {NS}.cfg",
         "tellraw @a " + msg({"text": "아이템 기록을 다시 검사했습니다: ", "color": "yellow"},
                             {"score": {"name": "#items", "objective": f"{NS}.stat"}, "color": "aqua"},
@@ -1099,13 +1245,12 @@ function {NS}:admin/area_migrate2 with storage {NS}:tmp mg
     ])
     pack.fn("admin/uninstall", [
         f"kill @e[type=minecraft:marker,tag={NS}.area]",
-        f"tag @e remove {NS}.seen",
         f"tag @e remove {NS}.mob_seen",
         f"schedule clear {NS}:slow",
         f"schedule clear {NS}:draw",
         f"kill @e[type=minecraft:marker,tag={NS}.p1]",
         f"execute if score #pt_tab {NS}.cfg matches 1 run scoreboard objectives setdisplay list",
-        *[f"scoreboard objectives remove {NS}.{o}" for o in ("dx", "dy", "dz", "pt", "pth", "ptm")],
+        *[f"scoreboard objectives remove {NS}.{o}" for o in ("dx", "dy", "dz", "pt", "pth", "ptm", "got", "left", "li", "lm")],
         f"scoreboard objectives remove {NS}",
         f"scoreboard objectives remove {NS}.stat",
         f"scoreboard objectives remove {NS}.adv",
@@ -1120,6 +1265,7 @@ function {NS}:admin/area_migrate2 with storage {NS}:tmp mg
         ("/trigger museum", "메뉴 열기 (누구나)"),
         (f"/function {NS}:search/run {{q:\"다이아\"}}", "이름 검색 (채팅으로)"),
         (f"/function {NS}:admin/toggle_shared", "발전과제 공유 모드 켜기/끄기"),
+        (f"/function {NS}:admin/team_reset", "공유 모드에 저장된 발전과제 기록 지우기"),
         (f"/function {NS}:admin/area_add {{w:40,h:20}}", "현재 위치 중심으로 직육면체 구역 추가 (w=가로세로, h=높이)"),
         (f"/function {NS}:admin/area_corner1", "꼭짓점 1 지정 (발밑 블록)"),
         (f"/function {NS}:admin/area_corner2", "꼭짓점 2 지정 → 두 꼭짓점 사이를 구역으로"),
@@ -1131,6 +1277,7 @@ function {NS}:admin/area_migrate2 with storage {NS}:tmp mg
         (f"/function {NS}:admin/area_clear", "모든 구역 삭제"),
         (f"/function {NS}:admin/toggle_name", "몹 이름표 필수 켜기/끄기"),
         (f"/function {NS}:admin/toggle_announce", "새 전시 알림 켜기/끄기"),
+        (f"/function {NS}:admin/unmark {{id:\"minecraft:elytra\"}}", "아이템 기록 하나 취소"),
         (f"/function {NS}:admin/rescan_items", "아이템 기록 재검사"),
         (f"/function {NS}:admin/rescan_mobs", "몹 기록 재검사"),
         (f"/function {NS}:admin/uninstall", "제거 준비"),
@@ -1196,13 +1343,19 @@ function {NS}:admin/area_migrate2 with storage {NS}:tmp mg
             "description": {"contents": contents, "width": 300}, "show_tooltip": False}))
         adv_count.append(f"execute if entity @s[{sel}] run scoreboard players add @s {NS}.adv 1")
         tkey = d["title"].get("translate", a["id"]) if isinstance(d["title"], dict) else a["id"]
-        adv_sync.append(
-            f"execute if entity @a[{sel},limit=1] if entity @a[advancements={{{a['id']}=false}},limit=1] run function {NS}:adv/share "
-            + snbt({"id": a["id"], "t": tkey}))
+        adv_sync.append(f'execute unless data storage {NS}:data team.a."{a["id"]}" if entity @a[{sel},limit=1] '
+                        f'run function {NS}:adv/team_add {snbt({"id": a["id"], "t": tkey})}')
+        adv_sync_c.append(f'execute if data storage {NS}:data team.a."{a["id"]}" as @a[advancements={{{a["id"]}=false}}] '
+                          f'run function {NS}:adv/give {snbt({"id": a["id"]})}')
         if a["sync_criteria"]:
             for c in a["criteria"]:
                 pred = adv_pred(a["id"], c)
-                adv_sync_c.append(f"execute as @a if predicate {snbt(pred)} run advancement grant @a only {a['id']} {c}")
+                key = f'team.c."{a["id"]}|{c}"'
+                adv_sync.append(f"execute unless data storage {NS}:data {key} as @a if predicate {snbt(pred)} "
+                                f"run data modify storage {NS}:data {key} set value 1b")
+                # 과제 전체가 이미 공유됐으면 위의 give 가 처리하므로 조건 단위는 건너뛴다
+                adv_sync_c.append(f'execute unless data storage {NS}:data team.a."{a["id"]}" if data storage {NS}:data {key} '
+                                  f"as @a unless predicate {snbt(pred)} run function {NS}:adv/give_c {snbt({'id': a['id'], 'c': c})}")
     pack.fn("gen/adv_list", adv_list)
     log_adv = []
     for a in advs:
@@ -1221,8 +1374,8 @@ function {NS}:admin/area_migrate2 with storage {NS}:tmp mg
     backfill.append(f"function {NS}:gen/log_adv")
     pack.fn("gen/log_backfill", backfill)
     pack.fn("gen/adv_count", adv_count)
-    pack.fn("gen/adv_sync", adv_sync)
-    pack.fn("gen/adv_sync_criteria", adv_sync_c or ["# none"])
+    pack.fn("gen/team_collect", adv_sync)
+    pack.fn("gen/team_give", adv_sync_c)
 
     dispatch = []
     for i, a in enumerate(detail_advs):

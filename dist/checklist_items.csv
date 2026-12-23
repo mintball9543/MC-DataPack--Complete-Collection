@@ -1362,29 +1362,29 @@
 1361,minecraft:shulker_shell,Shulker Shell
 1362,minecraft:iron_nugget,Iron Nugget
 1363,minecraft:copper_nugget,Copper Nugget
-1364,minecraft:music_disc_13,Music Disc
-1365,minecraft:music_disc_cat,Music Disc
-1366,minecraft:music_disc_blocks,Music Disc
-1367,minecraft:music_disc_bounce,Music Disc
-1368,minecraft:music_disc_chirp,Music Disc
-1369,minecraft:music_disc_creator,Music Disc
-1370,minecraft:music_disc_creator_music_box,Music Disc
-1371,minecraft:music_disc_far,Music Disc
-1372,minecraft:music_disc_flurry,Music Disc
-1373,minecraft:music_disc_lava_chicken,Music Disc
-1374,minecraft:music_disc_mall,Music Disc
-1375,minecraft:music_disc_mellohi,Music Disc
-1376,minecraft:music_disc_stal,Music Disc
-1377,minecraft:music_disc_strad,Music Disc
-1378,minecraft:music_disc_ward,Music Disc
-1379,minecraft:music_disc_11,Music Disc
-1380,minecraft:music_disc_wait,Music Disc
-1381,minecraft:music_disc_otherside,Music Disc
-1382,minecraft:music_disc_relic,Music Disc
-1383,minecraft:music_disc_5,Music Disc
-1384,minecraft:music_disc_pigstep,Music Disc
-1385,minecraft:music_disc_precipice,Music Disc
-1386,minecraft:music_disc_tears,Music Disc
+1364,minecraft:music_disc_13,C418 - 13
+1365,minecraft:music_disc_cat,C418 - cat
+1366,minecraft:music_disc_blocks,C418 - blocks
+1367,minecraft:music_disc_bounce,fingerspit - Bounce
+1368,minecraft:music_disc_chirp,C418 - chirp
+1369,minecraft:music_disc_creator,Lena Raine - Creator
+1370,minecraft:music_disc_creator_music_box,Lena Raine - Creator (Music Box)
+1371,minecraft:music_disc_far,C418 - far
+1372,minecraft:music_disc_flurry,Hyper Potions - Flurry
+1373,minecraft:music_disc_lava_chicken,Hyper Potions - Lava Chicken
+1374,minecraft:music_disc_mall,C418 - mall
+1375,minecraft:music_disc_mellohi,C418 - mellohi
+1376,minecraft:music_disc_stal,C418 - stal
+1377,minecraft:music_disc_strad,C418 - strad
+1378,minecraft:music_disc_ward,C418 - ward
+1379,minecraft:music_disc_11,C418 - 11
+1380,minecraft:music_disc_wait,C418 - wait
+1381,minecraft:music_disc_otherside,Lena Raine - otherside
+1382,minecraft:music_disc_relic,Aaron Cherof - Relic
+1383,minecraft:music_disc_5,Samuel Åberg - 5
+1384,minecraft:music_disc_pigstep,Lena Raine - Pigstep
+1385,minecraft:music_disc_precipice,Aaron Cherof - Precipice
+1386,minecraft:music_disc_tears,Amos Roddy - Tears
 1387,minecraft:disc_fragment_5,Disc Fragment
 1388,minecraft:trident,Trident
 1389,minecraft:nautilus_shell,Nautilus Shell
@@ -1397,14 +1397,14 @@
 1396,minecraft:crossbow,Crossbow
 1397,minecraft:suspicious_stew,Suspicious Stew
 1398,minecraft:loom,Loom
-1399,minecraft:flower_banner_pattern,Banner Pattern
-1400,minecraft:creeper_banner_pattern,Banner Pattern
-1401,minecraft:skull_banner_pattern,Banner Pattern
-1402,minecraft:mojang_banner_pattern,Banner Pattern
-1403,minecraft:globe_banner_pattern,Banner Pattern
-1404,minecraft:piglin_banner_pattern,Banner Pattern
-1405,minecraft:flow_banner_pattern,Banner Pattern
-1406,minecraft:guster_banner_pattern,Banner Pattern
+1399,minecraft:flower_banner_pattern,Flower Charge Banner Pattern
+1400,minecraft:creeper_banner_pattern,Creeper Charge Banner Pattern
+1401,minecraft:skull_banner_pattern,Skull Charge Banner Pattern
+1402,minecraft:mojang_banner_pattern,Thing Banner Pattern
+1403,minecraft:globe_banner_pattern,Globe Banner Pattern
+1404,minecraft:piglin_banner_pattern,Snout Banner Pattern
+1405,minecraft:flow_banner_pattern,Flow Banner Pattern
+1406,minecraft:guster_banner_pattern,Guster Banner Pattern
 1407,minecraft:field_masoned_banner_pattern,Field Masoned Banner Pattern
 1408,minecraft:bordure_indented_banner_pattern,Bordure Indented Banner Pattern
 1409,minecraft:goat_horn,Goat Horn
@@ -1483,25 +1483,25 @@
 1482,minecraft:pearlescent_froglight,Pearlescent Froglight
 1483,minecraft:echo_shard,Echo Shard
 1484,minecraft:brush,Brush
-1485,minecraft:netherite_upgrade_smithing_template,Smithing Template
-1486,minecraft:sentry_armor_trim_smithing_template,Smithing Template
-1487,minecraft:dune_armor_trim_smithing_template,Smithing Template
-1488,minecraft:coast_armor_trim_smithing_template,Smithing Template
-1489,minecraft:wild_armor_trim_smithing_template,Smithing Template
-1490,minecraft:ward_armor_trim_smithing_template,Smithing Template
-1491,minecraft:eye_armor_trim_smithing_template,Smithing Template
-1492,minecraft:vex_armor_trim_smithing_template,Smithing Template
-1493,minecraft:tide_armor_trim_smithing_template,Smithing Template
-1494,minecraft:snout_armor_trim_smithing_template,Smithing Template
-1495,minecraft:rib_armor_trim_smithing_template,Smithing Template
-1496,minecraft:spire_armor_trim_smithing_template,Smithing Template
-1497,minecraft:wayfinder_armor_trim_smithing_template,Smithing Template
-1498,minecraft:shaper_armor_trim_smithing_template,Smithing Template
-1499,minecraft:silence_armor_trim_smithing_template,Smithing Template
-1500,minecraft:raiser_armor_trim_smithing_template,Smithing Template
-1501,minecraft:host_armor_trim_smithing_template,Smithing Template
-1502,minecraft:flow_armor_trim_smithing_template,Smithing Template
-1503,minecraft:bolt_armor_trim_smithing_template,Smithing Template
+1485,minecraft:netherite_upgrade_smithing_template,Netherite Upgrade
+1486,minecraft:sentry_armor_trim_smithing_template,Sentry Armor Trim
+1487,minecraft:dune_armor_trim_smithing_template,Dune Armor Trim
+1488,minecraft:coast_armor_trim_smithing_template,Coast Armor Trim
+1489,minecraft:wild_armor_trim_smithing_template,Wild Armor Trim
+1490,minecraft:ward_armor_trim_smithing_template,Ward Armor Trim
+1491,minecraft:eye_armor_trim_smithing_template,Eye Armor Trim
+1492,minecraft:vex_armor_trim_smithing_template,Vex Armor Trim
+1493,minecraft:tide_armor_trim_smithing_template,Tide Armor Trim
+1494,minecraft:snout_armor_trim_smithing_template,Snout Armor Trim
+1495,minecraft:rib_armor_trim_smithing_template,Rib Armor Trim
+1496,minecraft:spire_armor_trim_smithing_template,Spire Armor Trim
+1497,minecraft:wayfinder_armor_trim_smithing_template,Wayfinder Armor Trim
+1498,minecraft:shaper_armor_trim_smithing_template,Shaper Armor Trim
+1499,minecraft:silence_armor_trim_smithing_template,Silence Armor Trim
+1500,minecraft:raiser_armor_trim_smithing_template,Raiser Armor Trim
+1501,minecraft:host_armor_trim_smithing_template,Host Armor Trim
+1502,minecraft:flow_armor_trim_smithing_template,Flow Armor Trim
+1503,minecraft:bolt_armor_trim_smithing_template,Bolt Armor Trim
 1504,minecraft:angler_pottery_sherd,Angler Pottery Sherd
 1505,minecraft:archer_pottery_sherd,Archer Pottery Sherd
 1506,minecraft:arms_up_pottery_sherd,Arms Up Pottery Sherd

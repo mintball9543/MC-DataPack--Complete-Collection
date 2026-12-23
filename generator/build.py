@@ -24,7 +24,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HERE = os.path.dirname(os.path.abspath(__file__))
 NS = "museum"
 PACK_NAME = "Complete Collection"
-PACK_VERSION = "1.1.2"
+PACK_VERSION = "1.1.3"
 
 # 트리거 값 (scoreboard trigger "museum")
 T_MENU = 1
@@ -195,7 +195,7 @@ def build_model(ver, out, lang):
     for rid in all_items:
         if excluded(rid, ex_items):
             continue
-        items.append({"n": len(items) + 1, "id": rid, "k": item_key(rid), "en": lang.get(item_key(rid), short(rid))})
+        items.append({"n": len(items) + 1, "id": rid, "k": item_key(rid), "k0": item_key(rid), "p": "", "en": lang.get(item_key(rid), short(rid))})
 
     ent_entries = reg["minecraft:entity_type"]["entries"]
     item_set = set(all_items)
@@ -250,6 +250,38 @@ def build_model(ver, out, lang):
             "sync_criteria": len(reqs) > 1,
         })
     return {"ver": ver, "items": items, "mobs": mobs, "advs": advs, "tab_title": tab_title, "lang": lang}
+
+
+def disambiguate(m):
+    """게임에서 이름이 똑같은 아이템(음반, 대장장이 형판, 현수막 무늬, 벽돌류)을 구분한다.
+    k = 구분되는 이름의 번역 키, p = 이름 앞에 붙일 말, k0 = 원래 이름의 번역 키"""
+    lang, ko = m["lang"], m["ko"]
+    for x in m["items"]:
+        s = short(x["id"])
+        if s.startswith("music_disc_"):
+            cands, p = [f"jukebox_song.minecraft.{s[11:]}", x["k0"] + ".desc"], "음반: "
+        elif s.endswith("_smithing_template"):
+            cands, p = [x["k0"] + ".new"], "대장장이 형판: "
+        elif s.endswith("_banner_pattern"):
+            cands, p = [x["k0"] + ".new"], ""
+        else:
+            continue
+        k = next((c for c in cands if c in lang), None)
+        if k:
+            x["k"], x["p"], x["en"] = k, p, lang[k]
+    same = {}
+    for x in m["items"]:
+        same.setdefault((x["p"], ko.get(x["k"], x["en"])), []).append(x)
+    for g in same.values():
+        if len(g) > 1:
+            for x in g:
+                x["p"] = "(블록) " if x["k0"].startswith("block.") else "(아이템) "
+    left = {}
+    for x in m["items"]:
+        left.setdefault((x["p"], ko.get(x["k"], x["en"])), []).append(short(x["id"]))
+    for name, ids in left.items():
+        if len(ids) > 1:
+            print(f"      ! 이름이 같은 아이템이 남아 있습니다: {name} {ids}")
 
 
 def adv_pred(adv_id, crit):
@@ -343,13 +375,15 @@ def generate(m, pack):
     ver = m["ver"]
     items, mobs, advs, lang = m["items"], m["mobs"], m["advs"], m["lang"]
     detail_advs = [a for a in advs if a["detail"]]
+    # 26.4.1 같은 수정 버전은 26.4 와 데이터 형식이 같으므로 '26.4.x' 로 표시
+    mc = ".".join(ver["id"].split(".")[:2]) + ".x" if ver["id"].count(".") == 2 else ver["id"]
     data_major = ver["pack_version"]["data_major"]
     data_minor = ver["pack_version"]["data_minor"]
 
     # ---------------- pack.mcmeta
     pack.json("pack.mcmeta", {"pack": {
         "description": [{"text": "Complete Collection ", "color": "gold"},
-                        {"text": f"v{PACK_VERSION} · MC {ver['id']}", "color": "gray"}],
+                        {"text": f"v{PACK_VERSION} · MC {mc}", "color": "gray"}],
         "min_format": [data_major, data_minor],
         "max_format": data_major,
     }})
@@ -428,6 +462,9 @@ scoreboard objectives add {NS}.got dummy
 scoreboard objectives add {NS}.left minecraft.custom:minecraft.leave_game
 scoreboard objectives add {NS}.li dummy
 scoreboard objectives add {NS}.lm dummy
+scoreboard objectives add {NS}.ses dummy
+scoreboard players add #session {NS}.stat 1
+scoreboard players operation @a {NS}.ses = #session {NS}.stat
 execute unless score #shared {NS}.cfg matches 0..1 run scoreboard players set #shared {NS}.cfg 0
 execute unless score #need_name {NS}.cfg matches 0..1 run scoreboard players set #need_name {NS}.cfg 0
 execute unless score #announce {NS}.cfg matches 0..1 run scoreboard players set #announce {NS}.cfg 1
@@ -455,7 +492,7 @@ schedule function {NS}:draw 10t replace
 scoreboard players set #menu_ok {NS}.tmp 0
 execute store success score #menu_ok {NS}.tmp run function #{NS}:menu_probe
 execute if score #menu_ok {NS}.tmp matches 0 run tellraw @a {msg({"text": "ESC 메뉴 버튼은 월드(서버)를 껐다 켜야 생깁니다. 다른 플레이어는 그 뒤 다시 접속하세요. (/trigger museum 은 지금도 됩니다)", "color": "yellow"})}
-tellraw @a [{{"text":"[Complete Collection] ","color":"gold"}},{{"text":"v{PACK_VERSION} (MC {ver['id']}) 로드됨 · ","color":"gray"}},{{"text":"/trigger museum","color":"yellow","click_event":{{"action":"suggest_command","command":"/trigger museum"}},"hover_event":{{"action":"show_text","value":"클릭하면 채팅창에 입력됩니다"}}}},{{"text":" 으로 메뉴 열기","color":"gray"}}]
+tellraw @a [{{"text":"[Complete Collection] ","color":"gold"}},{{"text":"v{PACK_VERSION} (MC {mc}) 로드됨 · ","color":"gray"}},{{"text":"/trigger museum","color":"yellow","click_event":{{"action":"suggest_command","command":"/trigger museum"}},"hover_event":{{"action":"show_text","value":"클릭하면 채팅창에 입력됩니다"}}}},{{"text":" 으로 메뉴 열기","color":"gray"}}]
 """)
 
     pack.fn("tick", f"""
@@ -464,15 +501,15 @@ execute as @a[scores={{{NS}=1..}}] run function {NS}:ui/trigger
 execute as @a[scores={{{NS}=..-1}}] run scoreboard players set @s {NS} 0
 execute as @a[scores={{{NS}.left=1..}}] run function {NS}:join/mark
 execute as @a[tag=!{NS}.known] run function {NS}:join/mark
-execute as @e[type=#{NS}:frames,tag={NS}.seen,tag=!{NS}.placed,tag=!{NS}.natural] at @s if items entity @s contents * run function {NS}:items/frame_legacy
-execute as @e[type=#{NS}:frames,tag=!{NS}.empty] unless items entity @s contents * run function {NS}:items/frame_empty
-execute as @e[type=#{NS}:frames,tag=!{NS}.seen] if items entity @s contents * run function {NS}:items/frame_filled
+execute as @a unless score @s {NS}.ses = #session {NS}.stat run function {NS}:join/mark
+execute as @e[type=#{NS}:frames,tag=!{NS}.placed] run function {NS}:items/watch
 """)
 
     pack.fn("slow", f"""
 schedule function {NS}:slow 20t replace
 execute as @e[type=minecraft:marker,tag={NS}.area,tag=!{NS}.box] at @s run function {NS}:admin/area_migrate
 execute as @e[type=minecraft:marker,tag={NS}.box] at @s run function {NS}:mobs/scan_area
+execute as @e[type=#{NS}:frames,tag={NS}.placed] unless items entity @s contents * run function {NS}:items/frame_empty
 function {NS}:gen/log_adv
 execute as @a run function {NS}:pt/update
 scoreboard players set @a {NS}.got 0
@@ -482,8 +519,10 @@ scoreboard players operation @a {NS}.li = #items {NS}.stat
 scoreboard players operation @a {NS}.lm = #mobs {NS}.stat
 """)
     # ---------------- 접속 안내: 지난 접속 이후 새로 생긴 것 + 현재 진행률
+    # 나간 기록(leave_game)이 있거나, 월드가 새로 켜진 뒤 처음 보는 사람(튕긴 경우 포함)이면 접속으로 본다
     pack.fn("join/mark", f"""
 scoreboard players reset @s {NS}.left
+scoreboard players operation @s {NS}.ses = #session {NS}.stat
 tag @s add {NS}.joined
 """)
     pack.fn("join/summary", [
@@ -620,6 +659,14 @@ function {NS}:pt/fmt with storage {NS}:tmp pt
     #   empty   : 비어 있는 상태를 확인함        seen    : 지금 들어 있는 아이템을 처리함
     #   placed  : 빈 액자에 아이템을 넣은 것 (전시로 인정)
     #   natural : 처음 봤을 때 이미 들어 있던 것 (엔드 시티 배의 겉날개 등, 인정 안 함)
+    # 매 틱: 아직 전시로 인정되지 않은 액자만 본다. 이미 전시된 액자(placed)는 1초마다 비었는지만 확인하고,
+    # 그 사이에 다른 아이템으로 바꿔 넣는 경우는 우클릭 순간(frame_use)에 기록한다.
+    pack.fn("items/watch", f"""
+execute unless items entity @s contents * run return run execute if entity @s[tag=!{NS}.empty] run function {NS}:items/frame_empty
+execute if entity @s[tag={NS}.natural] run return 0
+execute if entity @s[tag={NS}.seen] at @s run return run function {NS}:items/frame_legacy
+function {NS}:items/frame_filled
+""")
     pack.fn("items/frame_empty", f"""
 tag @s add {NS}.empty
 tag @s remove {NS}.seen
@@ -649,6 +696,7 @@ function {NS}:items/frame_new
     pack.fn("items/frame_use", f"""
 advancement revoke @s only {NS}:frame_use
 execute at @s as @e[type=#{NS}:frames,tag=!{NS}.seen,distance=..10] if items entity @s contents * run function {NS}:items/frame_placed
+execute at @s as @e[type=#{NS}:frames,tag={NS}.placed,distance=..10] if items entity @s contents * run function {NS}:items/frame_new
 """)
     # 1.0.0 에서 기록된 액자 정리: 엔드 시티 안의 것은 자연 생성으로 보고 기록을 취소, 나머지는 직접 넣은 것으로 인정
     in_city = snbt({"type": "minecraft:entity_properties", "entity": "this",
@@ -675,8 +723,9 @@ function {NS}:items/unrecord2 with storage {NS}:tmp um
 """)
     pack.fn("items/unrecord2", [
         f'$data remove storage {NS}:log list[{{item:{{id:"$(id)"}},description:{{contents:[{{translate:"$(k)"}}]}}}}]',
+        f'$data remove storage {NS}:log list[{{item:{{id:"$(id)"}},description:{{contents:[{{translate:"$(k0)"}}]}}}}]',
         "$tellraw @a " + msg({"text": "기록 취소: ", "color": "yellow"},
-                             {"translate": "$(k)", "fallback": "$(id)", "color": "aqua"}),
+                             {"text": "$(p)", "color": "aqua"}, {"translate": "$(k)", "fallback": "$(id)", "color": "aqua"}),
     ])
     # 관리자: 손에 든 아이템의 기록 취소
     pack.fn("admin/unmark_hand", [
@@ -706,9 +755,10 @@ function {NS}:items/on_found with storage {NS}:tmp f.info
 execute if score #announce {NS}.cfg matches 1 run function {NS}:items/announce with storage {NS}:tmp f.info
 execute if score #items {NS}.stat = #items_total {NS}.stat run tellraw @a {msg({"text": "★ 모든 아이템 전시 완료! 축하합니다! ★", "color": "light_purple", "bold": True})}
 """)
-    pack.fn("items/on_found", f'$function {NS}:log/record_with {{t:"i",id:"$(id)",k:"$(k)",item:{{id:"$(id)"}},label:"아이템 #$(n)"}}')
+    pack.fn("items/on_found", f'$function {NS}:log/record_with {{t:"i",id:"$(id)",k:"$(k)",item:{{id:"$(id)"}},label:"아이템 #$(n)  $(p)"}}')
     pack.fn("items/announce", "$tellraw @a " + msg(
         {"text": "#$(n) ", "color": "gray"},
+        {"text": "$(p)", "color": "aqua"},
         {"translate": "$(k)", "fallback": "$(id)", "color": "aqua", "hover_event": {"action": "show_item", "id": "$(id)"}},
         {"text": " 전시 완료 ", "color": "green"},
         {"text": "(", "color": "gray"}, {"score": {"name": "#items", "objective": f"{NS}.stat"}, "color": "gray"},
@@ -1253,7 +1303,7 @@ function {NS}:admin/area_migrate2 with storage {NS}:tmp mg
         f"schedule clear {NS}:draw",
         f"kill @e[type=minecraft:marker,tag={NS}.p1]",
         f"execute if score #pt_tab {NS}.cfg matches 1 run scoreboard objectives setdisplay list",
-        *[f"scoreboard objectives remove {NS}.{o}" for o in ("dx", "dy", "dz", "pt", "pth", "ptm", "got", "left", "li", "lm")],
+        *[f"scoreboard objectives remove {NS}.{o}" for o in ("dx", "dy", "dz", "pt", "pth", "ptm", "got", "left", "li", "lm", "ses")],
         f"scoreboard objectives remove {NS}",
         f"scoreboard objectives remove {NS}.stat",
         f"scoreboard objectives remove {NS}.adv",
@@ -1296,11 +1346,14 @@ function {NS}:admin/area_migrate2 with storage {NS}:tmp mg
             f"execute unless data storage {NS}:data found run data modify storage {NS}:data found set value {{}}",
             f"execute unless data storage {NS}:data mobs run data modify storage {NS}:data mobs set value {{}}"]
     for i in range(0, len(items), 100):
-        chunk = {x["id"]: {"n": x["n"], "k": x["k"], "id": x["id"]} for x in items[i:i + 100]}
+        chunk = {x["id"]: {"n": x["n"], "k": x["k"], "k0": x["k0"], "p": x["p"], "id": x["id"]} for x in items[i:i + 100]}
         init.append(f"data modify storage {NS}:data item_index merge value {snbt(chunk)}")
     init += [f"scoreboard players set #items_total {NS}.stat {len(items)}",
              f"scoreboard players set #mobs_total {NS}.stat {len(mobs)}",
              f"scoreboard players set #adv_total {NS}.stat {len(advs)}"]
+    # 1.1.2 까지 이름 구분 없이 저장된 달성 기록을 새 이름으로 바꾼다
+    init += [f'data modify storage {NS}:log list[{{item:{{id:"{x["id"]}"}},description:{{contents:[{{translate:"{x["k0"]}"}}]}}}}].description.contents[1].translate set value "{x["k"]}"'
+             for x in items if x["k"] != x["k0"]]
     pack.fn("gen/init_data", init)
 
     pack.fn("gen/recount_items", [f"scoreboard players set #items {NS}.stat 0"] + [
@@ -1312,6 +1365,7 @@ function {NS}:admin/area_migrate2 with storage {NS}:tmp mg
         f'execute unless data storage {NS}:data found."{x["id"]}" run data modify storage {NS}:tmp list append value ' + snbt({
             "type": "minecraft:item", "item": {"id": x["id"]},
             "description": {"contents": [{"text": f"#{x['n']}  ", "color": "gray"},
+                                         *([{"text": x["p"], "color": "white"}] if x["p"] else []),
                                          {"translate": x["k"], "fallback": short(x["id"]), "color": "white"}], "width": 250},
             "show_tooltip": True}) for x in items])
 
@@ -1369,7 +1423,7 @@ function {NS}:admin/area_migrate2 with storage {NS}:tmp mg
     pack.fn("gen/log_adv", log_adv)
     backfill = []
     for x in items:
-        rec = {"t": "i", "id": x["id"], "k": x["k"], "item": {"id": x["id"]}, "label": f"아이템 #{x['n']}"}
+        rec = {"t": "i", "id": x["id"], "k": x["k"], "item": {"id": x["id"]}, "label": f"아이템 #{x['n']}  {x['p']}"}
         backfill.append(f'execute if data storage {NS}:data found."{x["id"]}" run function {NS}:log/record_with {snbt(rec)}')
     for x in mobs:
         rec = {"t": "m", "id": x["id"], "k": x["k"], "item": {"id": x["icon"]}, "label": f"몹 #{x['n']}"}
@@ -1409,15 +1463,15 @@ def generate_search(m, pack):
     ko, lang = m["ko"], m["lang"]
     entries, idx = {}, {}
 
-    def add_entry(ref, t, rid, k, item, label, tooltip):
+    def add_entry(ref, t, rid, k, item, label, tooltip, k0=None):
         en = lang.get(k, short(rid))
         entries[str(ref)] = {"t": t, "id": rid, "k": k, "fb": en.replace('"', "'"), "item": item,
                              "label": label, "tt": "true" if tooltip else "false"}
         names = set()
-        kn = ko.get(k, "").replace(" ", "").lower()
-        for i in range(len(kn)):
-            for j in range(i + 1, min(len(kn), i + 12) + 1):
-                names.add(kn[i:j])
+        for kn in {ko.get(q, "").replace(" ", "").lower() for q in (k, k0 or k)}:
+            for i in range(len(kn)):
+                for j in range(i + 1, min(len(kn), i + 12) + 1):
+                    names.add(kn[i:j])
         for tok in re.split(r"[\s_\-'.:]+", (en + " " + short(rid)).lower()):
             for j in range(2, len(tok) + 1):
                 names.add(tok[:j])
@@ -1425,22 +1479,23 @@ def generate_search(m, pack):
             for j in range(2, len(whole) + 1):
                 names.add(whole[:j])
         # 초성: 단어 시작마다 최대 5글자 (예: 다이아몬드 곡괭이 → ㄷㅇㅇㅁㄷ…, ㄱㄱㅇ)
-        words = [w for w in ko.get(k, "").split(" ") if w]
-        cho_s, starts = "", []
-        for w in words:
-            starts.append(len(cho_s))
-            for ch in w:
-                if "가" <= ch <= "힣":
-                    cho_s += CHO[(ord(ch) - 0xAC00) // 588]
-        for st in starts:
-            for j in range(st + 1, min(len(cho_s), st + 5) + 1):
-                names.add(cho_s[st:j])
+        for q in {k, k0 or k}:
+            words = [w for w in ko.get(q, "").split(" ") if w]
+            cho_s, starts = "", []
+            for w in words:
+                starts.append(len(cho_s))
+                for ch in w:
+                    if "가" <= ch <= "힣":
+                        cho_s += CHO[(ord(ch) - 0xAC00) // 588]
+            for st in starts:
+                for j in range(st + 1, min(len(cho_s), st + 5) + 1):
+                    names.add(cho_s[st:j])
         for s in names:
             if '"' in s or "\\" in s:
                 continue
             idx.setdefault(s, []).append(ref)
     for x in m["items"]:
-        add_entry(x["n"], "i", x["id"], x["k"], {"id": x["id"]}, f"#{x['n']}", True)
+        add_entry(x["n"], "i", x["id"], x["k"], {"id": x["id"]}, f"#{x['n']}" + (f"  {x['p']}" if x["p"] else ""), True, x["k0"])
     for x in m["mobs"]:
         add_entry(10000 + x["n"], "m", x["id"], x["k"], {"id": x["icon"]}, f"몹 #{x['n']}", False)
     for i, a in enumerate(m["advs"]):
@@ -1709,6 +1764,7 @@ def main():
     print(f"[2/3] 목록 정리 중 (MC {ver['id']}, data pack format {ver['pack_version']['data_major']}.{ver['pack_version']['data_minor']})")
     m = build_model(ver, out, lang)
     m["ko"] = load_ko(ver["id"])
+    disambiguate(m)
     os.makedirs(args.out, exist_ok=True)
     pack = Pack(os.path.join(args.out, PACK_NAME))
     items, mobs, advs, detail = generate(m, pack)

@@ -1,6 +1,7 @@
 schedule function museum:slow 20t replace
 execute as @e[type=minecraft:marker,tag=museum.area,tag=!museum.box] at @s run function museum:admin/area_migrate
 execute as @e[type=minecraft:marker,tag=museum.box] at @s run function museum:mobs/scan_area
+execute as @e[type=#museum:frames,tag=museum.placed] unless items entity @s contents * run function museum:items/frame_empty
 function museum:gen/log_adv
 execute as @a run function museum:pt/update
 scoreboard players set @a museum.got 0

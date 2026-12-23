@@ -24,7 +24,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HERE = os.path.dirname(os.path.abspath(__file__))
 NS = "museum"
 PACK_NAME = "Complete Collection"
-PACK_VERSION = "1.1.1"
+PACK_VERSION = "1.1.2"
 
 # 트리거 값 (scoreboard trigger "museum")
 T_MENU = 1
@@ -52,7 +52,7 @@ TAB_ORDER = ["story", "nether", "end", "adventure", "husbandry"]
 
 # 번역 키가 없는 변종 이름 (고양이/늑대/개구리)
 VARIANT_KO = {
-    "all_black": "검은 고양이", "black": "검은색", "british_shorthair": "브리티시 쇼트헤어",
+    "all_black": "까만 고양이 (온몸이 검정 · 마녀의 집)", "black": "검은 늑대", "british_shorthair": "브리티시 쇼트헤어",
     "calico": "칼리코", "jellie": "젤리", "persian": "페르시안", "ragdoll": "랙돌",
     "red": "붉은 고양이", "siamese": "샴", "tabby": "태비", "white": "흰 고양이",
     "ashen": "잿빛 늑대", "chestnut": "밤색 늑대", "pale": "창백한 늑대", "rusty": "녹슨 늑대",
@@ -273,6 +273,9 @@ def criterion_label(adv, crit, lang):
         p = crit.split(":")[-1].split("_armor_trim")[0]
         cands = [f"trim_pattern.minecraft.{p}"]
     fallback = VARIANT_KO.get(name, name)
+    # "black" 은 고양이와 늑대에 모두 있다. 고양이 쪽은 온몸이 까만 all_black 이 아니라 턱시도 고양이.
+    if name == "black" and adv["id"].endswith("/complete_catalogue"):
+        fallback = "턱시도 고양이 (검은 몸 · 흰 가슴 · 마을)"
     for k in cands:
         if k in lang:
             return {"translate": k, "fallback": fallback}

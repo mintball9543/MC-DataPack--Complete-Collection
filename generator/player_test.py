@@ -189,6 +189,16 @@ def part_main():
         S.cmd(fr % (5, 'museum.seen","old', ',Item:{id:"minecraft:clock",count:1}'))
         check("1.0.0 frame outside End City kept", "clock" in found())
 
+        S.cmd("data remove entity @e[tag=mine,limit=1] Item", 1.6)
+        S.cmd('data modify entity @e[tag=mine,limit=1] Item set value {id:"minecraft:music_disc_cat",count:1}')
+        check("displayed frame can be emptied and reused", "music_disc_cat" in found())
+        log = S.cmd("data get storage museum:log list[0].description")
+        check("same-named item has its own name in the log", "음반: " in log and "jukebox_song.minecraft.cat" in log, log)
+        n = lambda w: (S.cmd('function museum:search/run {q:"%s"}' % w), S.cmd("execute store result score #x museum.tmp run data get storage museum:tmp res"),
+                       int(re.search(r"has (-?\d+)", S.cmd("scoreboard players get #x museum.tmp")).group(1)))[2]
+        a1, a2, a3 = n("음반"), n("보초"), n("c418")
+        check("search finds discs by old name, templates and songs by new name", a1 >= 22 and a2 >= 1 and a3 >= 10, (a1, a2, a3))
+
         print("mobs / areas")
         S.cmd("execute positioned 0 -60 -8 run function museum:admin/area_add {w:16,h:8}")
         S.cmd("summon minecraft:pig 2 -60 -6 {NoAI:1b}"); S.cmd("summon minecraft:zombie 40 -60 40 {NoAI:1b,PersistenceRequired:1b}", 3)
@@ -269,7 +279,9 @@ def part_main():
         rot = S.cmd("data get entity @e[tag=pf1,limit=1] ItemRotation")
         check("player rotates pre-filled frame -> not recorded", "trident" not in found() and "1b" in rot, rot)
         S.cmd("tick freeze"); e = frame(2); hold("emerald"); a.click(e); time.sleep(0.8)
-        check("fill before any tick (lag) -> recorded", "minecraft:emerald" in found()); S.cmd("tick unfreeze")
+        check("fill before any tick (lag) -> recorded", "minecraft:emerald" in found())
+        S.cmd("data remove entity @e[tag=pf2,limit=1] Item"); hold("bread"); a.click(e); time.sleep(0.8)
+        check("quick swap in a displayed frame -> recorded", "minecraft:bread" in found()); S.cmd("tick unfreeze")
         S.cmd("op BotA", 1); hold("apple"); a.cmd("function museum:admin/unmark_hand"); time.sleep(1)
         check("undo held item (OP)", "minecraft:apple" not in found())
         o = S.cmd("scoreboard players get BotA museum.pt")
@@ -313,7 +325,16 @@ def part_late_install():
         shutil.copy(PACK, os.path.join(SRV, "world", "datapacks", "Complete Collection.zip")); S.cmd("reload", 6)
         check("pack added + /reload -> warning", "has 0" in S.cmd("scoreboard players get #menu_ok museum.tmp"))
         b = Bot("BotC"); b.ready.wait(25); time.sleep(1)
-        check("(that is why: window not sent then)", b"museum:menu" not in b.dialog_reg); b.close()
+        check("(that is why: window not sent then)", b"museum:menu" not in b.dialog_reg)
+        S.cmd('data modify storage museum:log list append value {type:"minecraft:item",item:{id:"minecraft:music_disc_mall"},'
+              'description:{contents:[{text:"x"},{translate:"item.minecraft.music_disc_mall"},{text:"t"}],width:300}}')
+        n0 = len([c for c in b.chat if "현재 진행률" in c]); S.cmd("reload", 6); time.sleep(1.5)
+        check("old log entry gets its distinct name", "jukebox_song.minecraft.mall" in S.cmd("data get storage museum:log list"))
+        check("/reload does not count as a join", len([c for c in b.chat if "현재 진행률" in c]) == n0)
+        S.cmd("save-all flush", 1.5); S.p.kill(); S.p.wait(); time.sleep(1)
+        S = Server(fresh=False); b = Bot("BotC"); b.ready.wait(25); time.sleep(3)
+        check("join message after a crash, once", sum("현재 진행률" in c for c in b.chat) == 1 and sum("지난 접속 이후" in c for c in b.chat) == 1, b.chat[-3:])
+        b.close()
     finally:
         S.stop()
 

@@ -17,11 +17,16 @@ JAR = next((os.path.abspath(a.split("=", 1)[1]) for a in sys.argv if a.startswit
 sys.argv = [a for a in sys.argv if not a.startswith("--jar=")]
 VER = json.loads(zipfile.ZipFile(JAR).read("version.json"))
 OUT = os.path.join(ROOT, "tools", "cache", VER["id"], "out")
-PACK = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "dist", "Complete Collection.zip")
+PACK = next((a for a in sys.argv[1:] if not a.startswith("--")), None) or os.path.join(ROOT, "dist", "Complete Collection.zip")
 PK = json.load(open(os.path.join(OUT, "reports", "packets.json")))
 REG = json.load(open(os.path.join(OUT, "reports", "registries.json")))
 FRAME = REG["minecraft:entity_type"]["entries"]["minecraft:item_frame"]["protocol_id"]
 PORT = 25599
+# 서로 관계없는 세 부분을 각자의 서버(폴더·포트)에서 동시에 검사한다. --part=N 은 내부용.
+PART = next((int(a.split("=")[1]) for a in sys.argv if a.startswith("--part=")), 0)
+EULA = os.path.join(SRV, "eula.txt")
+if PART > 1:
+    SRV += f"-{PART}"; PORT += PART - 1
 
 
 def cb(st): return {v["protocol_id"]: k.split(":")[1] for k, v in PK[st]["clientbound"].items()}
@@ -119,9 +124,9 @@ class Server:
             shutil.rmtree(os.path.join(SRV, "world"), ignore_errors=True)
             os.makedirs(os.path.join(SRV, "world", "datapacks"))
             if packs_at_start: shutil.copy(PACK, os.path.join(SRV, "world", "datapacks", "Complete Collection.zip"))
-        eula = os.path.join(SRV, "eula.txt")
-        if not os.path.exists(eula) or "eula=true" not in open(eula).read():
-            sys.exit(f"Minecraft EULA(https://aka.ms/MinecraftEULA)에 동의하면 {eula} 에 eula=true 를 직접 적어 주세요.")
+        if not os.path.exists(EULA) or "eula=true" not in open(EULA).read():
+            sys.exit(f"Minecraft EULA(https://aka.ms/MinecraftEULA)에 동의하면 {EULA} 에 eula=true 를 직접 적어 주세요.")
+        if PART > 1: shutil.copy(EULA, SRV)  # 사용자가 동의해 둔 파일을 같은 테스트 서버의 다른 폴더에도 사용
         open(os.path.join(SRV, "server.properties"), "w").write(
             f"server-ip=127.0.0.1\nserver-port={PORT}\nwhite-list=false\nonline-mode=false\nenforce-secure-profile=false\n"
             "network-compression-threshold=-1\npause-when-empty-seconds=0\nlevel-type=minecraft\\:flat\nlevel-seed=12345\n"
@@ -160,8 +165,7 @@ def check(name, ok, extra=""):
     print("  [%s] %s %s" % ("PASS" if ok else "FAIL", name, "" if ok else str(extra)[-400:]), flush=True)
 
 
-def main():
-    print(f"MC {VER['id']} (protocol {VER['protocol_version']}) · pack {os.path.basename(PACK)}")
+def part_main():
     S = Server()
     try:
         bad = [l for l in S.boot if re.search("Failed to load|Couldn't|Parsing error", l)]
@@ -234,7 +238,8 @@ def main():
         a = join("BotA"); time.sleep(2)
         check("shared: criterion reaches player never online together", crit("BotA", "adventure/adventuring_time", "minecraft:desert"))
         b = join("BotB"); time.sleep(1.5); b.chat.clear()
-        S.cmd("advancement grant BotA only minecraft:end/root"); S.cmd("advancement grant BotA only minecraft:story/smelt_iron", 2.5)
+        # 두 과제를 한꺼번에 줘야 1초마다 도는 검사 한 번에 같이 잡힌다
+        S.cmd("advancement grant BotA only minecraft:end/root\nadvancement grant BotA only minecraft:story/smelt_iron", 2.5)
         check("while online: shared summary line still shown", sum("개를 받았습니다" in c for c in b.chat) == 1, b.chat[-3:])
         leave(b)
         S.cmd("function museum:admin/set_shared {v:0}", 1)
@@ -270,7 +275,15 @@ def main():
         o = S.cmd("scoreboard players get BotA museum.pt")
         check("playtime counts", re.search(r"has [1-9]", o) is not None, o)
         leave(a)
+        print("ESC-menu registration")
+        check("pack present at start -> no warning", "has 1" in S.cmd("scoreboard players get #menu_ok museum.tmp"))
+    finally:
+        S.stop()
 
+
+def part_end_ship():
+    S = Server()
+    try:
         print("real End City ship")
         done = False
         for i in range(30):
@@ -290,11 +303,11 @@ def main():
                 check("End ship elytra frame is natural, not recorded", "museum.natural" in o and "museum.placed" not in o, o)
                 break
         check("an End ship was found", done)
-
-        print("ESC-menu registration warning")
-        check("pack present at start -> no warning", "has 1" in S.cmd("scoreboard players get #menu_ok museum.tmp"))
     finally:
         S.stop()
+
+
+def part_late_install():
     S = Server(packs_at_start=False)
     try:
         shutil.copy(PACK, os.path.join(SRV, "world", "datapacks", "Complete Collection.zip")); S.cmd("reload", 6)
@@ -305,7 +318,21 @@ def main():
         S.stop()
 
 
+PARTS = [part_main, part_end_ship, part_late_install]
+
 if __name__ == "__main__":
-    main()
-    print("\n실패:", len(FAILS), FAILS if FAILS else "")
-    sys.exit(1 if FAILS else 0)
+    if PART:
+        PARTS[PART - 1]()
+        sys.exit(1 if FAILS else 0)
+    print(f"MC {VER['id']} (protocol {VER['protocol_version']}) · pack {os.path.basename(PACK)}", flush=True)
+    env = dict(os.environ, PYTHONIOENCODING="utf-8")
+    runs = [subprocess.Popen([sys.executable, os.path.abspath(__file__), PACK, f"--jar={JAR}", f"--part={n}"], env=env,
+                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8")
+            for n in range(1, len(PARTS) + 1)]
+    outs = [None] * len(runs)
+    ths = [threading.Thread(target=lambda i=i: outs.__setitem__(i, runs[i].communicate()[0])) for i in range(len(runs))]
+    [t.start() for t in ths]; [t.join() for t in ths]
+    text = "".join(outs); print(text, end="")
+    crashed = [n + 1 for n, r in enumerate(runs) if r.returncode and "[FAIL]" not in outs[n]]
+    print("\n통과:", text.count("[PASS]"), "· 실패:", text.count("[FAIL]"), f"· 중단된 부분: {crashed}" if crashed else "")
+    sys.exit(1 if any(r.returncode for r in runs) else 0)

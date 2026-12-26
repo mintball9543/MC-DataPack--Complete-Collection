@@ -24,7 +24,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HERE = os.path.dirname(os.path.abspath(__file__))
 NS = "museum"
 PACK_NAME = "Complete Collection"
-PACK_VERSION = "1.1.3"
+PACK_VERSION = "1.1.4"
+HOVER_MAX = 20            # 접속 안내에 마우스를 올렸을 때 보여줄 이름 수
 
 # 트리거 값 (scoreboard trigger "museum")
 T_MENU = 1
@@ -35,7 +36,8 @@ T_CHO = 10000000          # 초성 검색: T_CHO + 상태(초성 코드 5자리,
 CHO = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ"
 CHO_W = [160000, 8000, 400, 20, 1]
 T_PLAYTIME = 3
-T_LOG = 5000
+T_LOG = 5000              # 달성 기록: 5000번대 전체, 6000 발전과제, 7000 아이템, 8000 몹 (+쪽 번호)
+LOG_CATS = [("", "전체"), ("a", "발전과제"), ("i", "아이템"), ("m", "몹")]
 PAGE_LOG = 30
 T_CLOSE = 9
 SEARCH_MAX = 50
@@ -463,6 +465,7 @@ scoreboard objectives add {NS}.left minecraft.custom:minecraft.leave_game
 scoreboard objectives add {NS}.li dummy
 scoreboard objectives add {NS}.lm dummy
 scoreboard objectives add {NS}.ses dummy
+scoreboard objectives add {NS}.pid dummy
 scoreboard players add #session {NS}.stat 1
 scoreboard players operation @a {NS}.ses = #session {NS}.stat
 execute unless score #shared {NS}.cfg matches 0..1 run scoreboard players set #shared {NS}.cfg 0
@@ -485,6 +488,7 @@ function {NS}:gen/search_index
 function {NS}:gen/recount_items
 function {NS}:gen/recount_mobs
 stopwatch create {NS}:play
+execute unless score #logv {NS}.stat matches 2.. run function {NS}:log/ev_migrate
 execute unless data storage {NS}:log started run function {NS}:log/first_install
 execute if score #pt_tab {NS}.cfg matches 1 run scoreboard objectives setdisplay list {NS}.pt
 schedule function {NS}:slow 20t replace
@@ -513,17 +517,23 @@ execute as @e[type=#{NS}:frames,tag={NS}.placed] unless items entity @s contents
 function {NS}:gen/log_adv
 execute as @a run function {NS}:pt/update
 scoreboard players set @a {NS}.got 0
+data remove storage {NS}:tmp got
 execute if score #shared {NS}.cfg matches 1 run function {NS}:adv/sync
 execute as @a[tag={NS}.joined] run function {NS}:join/summary
-scoreboard players operation @a {NS}.li = #items {NS}.stat
-scoreboard players operation @a {NS}.lm = #mobs {NS}.stat
+scoreboard players operation @a {NS}.li = #qi {NS}.stat
+scoreboard players operation @a {NS}.lm = #qm {NS}.stat
 """)
     # ---------------- 접속 안내: 지난 접속 이후 새로 생긴 것 + 현재 진행률
     # 나간 기록(leave_game)이 있거나, 월드가 새로 켜진 뒤 처음 보는 사람(튕긴 경우 포함)이면 접속으로 본다
     pack.fn("join/mark", f"""
 scoreboard players reset @s {NS}.left
 scoreboard players operation @s {NS}.ses = #session {NS}.stat
+execute unless score @s {NS}.pid matches 1.. run function {NS}:join/new_pid
 tag @s add {NS}.joined
+""")
+    pack.fn("join/new_pid", f"""
+scoreboard players add #pid {NS}.stat 1
+scoreboard players operation @s {NS}.pid = #pid {NS}.stat
 """)
     pack.fn("join/summary", [
         f"tag @s remove {NS}.joined",
@@ -538,28 +548,64 @@ tag @s add {NS}.joined
             f"execute if score {tot} matches 1.. run scoreboard players operation #j {NS}.tmp /= {tot}",
             f"execute store result storage {NS}:tmp j.{k}p int 1 run scoreboard players get #j {NS}.tmp")],
         # 처음 접속한 사람은 비교할 기록이 없으니 '새로 생긴 것' 줄을 건너뛴다
-        f"execute if entity @s[tag={NS}.known] run function {NS}:join/diff",
+        f"execute if entity @s[tag={NS}.known] if score @s {NS}.li matches 0.. run function {NS}:join/diff",
         f"tag @s add {NS}.known",
         f"function {NS}:join/progress with storage {NS}:tmp j",
     ])
+    # 종류마다: 새로 생긴 것(순번 > 기준)을 모아 개수(d*)와 마우스를 올리면 뜨는 이름 목록(h*)을 만든다
+    def gather(key, title, color, src, base):
+        return [f"data modify storage {NS}:tmp ew set value []", *src, *base,
+                f"scoreboard players set #cnt {NS}.tmp 0",
+                f"data modify storage {NS}:tmp hv set value " + snbt([{"text": ""}, {"text": title, "color": color, "bold": True}]),
+                f"function {NS}:join/collect",
+                f"execute if score #cnt {NS}.tmp matches 0 run data modify storage {NS}:tmp hv append value " + snbt({"text": "\n없음", "color": "gray"}),
+                f"scoreboard players operation #more {NS}.tmp = #cnt {NS}.tmp",
+                f"scoreboard players remove #more {NS}.tmp {HOVER_MAX}",
+                f"execute store result storage {NS}:tmp hm.n int 1 run scoreboard players get #more {NS}.tmp",
+                f"execute if score #more {NS}.tmp matches 1.. run function {NS}:join/hover_more with storage {NS}:tmp hm",
+                f"execute store result storage {NS}:tmp j.d{key} int 1 run scoreboard players get #cnt {NS}.tmp",
+                f"scoreboard players operation #new {NS}.tmp += #cnt {NS}.tmp",
+                f"data modify storage {NS}:tmp j.h{key} set from storage {NS}:tmp hv"]
     pack.fn("join/diff", [
-        f"scoreboard players operation #di {NS}.tmp = #items {NS}.stat",
-        f"scoreboard players operation #di {NS}.tmp -= @s {NS}.li",
-        f"scoreboard players operation #dm {NS}.tmp = #mobs {NS}.stat",
-        f"scoreboard players operation #dm {NS}.tmp -= @s {NS}.lm",
-        f"scoreboard players operation #da {NS}.tmp = @s {NS}.got",
-        f"execute store result storage {NS}:tmp j.di int 1 run scoreboard players get #di {NS}.tmp",
-        f"execute store result storage {NS}:tmp j.dm int 1 run scoreboard players get #dm {NS}.tmp",
-        f"execute store result storage {NS}:tmp j.da int 1 run scoreboard players get #da {NS}.tmp",
-        f"execute if score #di {NS}.tmp matches 0 if score #dm {NS}.tmp matches 0 if score #da {NS}.tmp matches 0 run return run tellraw @s "
+        f"scoreboard players set #new {NS}.tmp 0",
+        f"execute store result storage {NS}:tmp j.p int 1 run scoreboard players get @s {NS}.pid",
+        *gather("a", "공유받은 발전과제", "yellow", [f"function {NS}:join/got_list with storage {NS}:tmp j"], [f"scoreboard players set #lo {NS}.tmp 0"]),
+        *gather("i", "새로 전시한 아이템", "aqua", [f"data modify storage {NS}:tmp ew set from storage {NS}:log ev.i"],
+                [f"scoreboard players operation #lo {NS}.tmp = @s {NS}.li"]),
+        *gather("m", "새로 전시한 몹", "green", [f"data modify storage {NS}:tmp ew set from storage {NS}:log ev.m"],
+                [f"scoreboard players operation #lo {NS}.tmp = @s {NS}.lm"]),
+        f"execute if score #new {NS}.tmp matches 0 run return run tellraw @s "
         + msg({"text": "지난 접속 이후 새로 달성된 것은 없어요.", "color": "gray"}),
         f"function {NS}:join/diff_msg with storage {NS}:tmp j",
     ])
-    pack.fn("join/diff_msg", "$tellraw @s " + msg(
-        {"text": "지난 접속 이후 새로 달성: ", "color": "gray"},
-        {"text": "발전과제 +$(da)", "color": "yellow"}, {"text": " (공유)", "color": "dark_gray"}, {"text": " · ", "color": "dark_gray"},
-        {"text": "아이템 +$(di)", "color": "aqua"}, {"text": " · ", "color": "dark_gray"},
-        {"text": "몹 +$(dm)", "color": "green"}))
+    pack.fn("join/got_list", f"$data modify storage {NS}:tmp ew set from storage {NS}:tmp got.p$(p)")
+    pack.fn("join/collect", f"""
+execute unless data storage {NS}:tmp ew[0] run return 0
+execute store result score #q {NS}.tmp run data get storage {NS}:tmp ew[0].q
+execute if score #q {NS}.tmp <= #lo {NS}.tmp run return 0
+scoreboard players add #cnt {NS}.tmp 1
+execute if score #cnt {NS}.tmp matches ..{HOVER_MAX} run function {NS}:join/hover_line with storage {NS}:tmp ew[0]
+data remove storage {NS}:tmp ew[0]
+function {NS}:join/collect
+""")
+    pack.fn("join/hover_line", [
+        f"data modify storage {NS}:tmp hv append value " + snbt({"text": "\n"}),
+        f'$data modify storage {NS}:tmp hv append value {{text:"$(l)",color:"gray"}}',
+        f'$data modify storage {NS}:tmp hv append value {{translate:"$(k)",color:"white"}}',
+    ])
+    pack.fn("join/hover_more", f"$data modify storage {NS}:tmp hv append value "
+            + snbt({"text": "\n… 외 $(n)개 (클릭: 달성 기록)", "color": "dark_gray"}))
+
+    def count(label, key, color):
+        c = snbt({"text": f"{label} +$(d{key})", "color": color, "underlined": True,
+                  "hover_event": {"action": "show_text", "value": f"$(h{key})"},
+                  "click_event": {"action": "run_command", "command": f"/trigger {NS} set {T_LOG + 1000 * 'xaim'.index(key) + 1}"}})
+        return c.replace(f'"$(h{key})"', f"$(h{key})")
+    dot = snbt({"text": " · ", "color": "dark_gray"})
+    pack.fn("join/diff_msg", "$tellraw @s [" + ",".join([
+        snbt(PREFIX)[1:-1], snbt({"text": "지난 접속 이후 새로 달성: ", "color": "gray"}),
+        count("발전과제", "a", "yellow"), snbt({"text": " (공유)", "color": "dark_gray"}), dot,
+        count("아이템", "i", "aqua"), dot, count("몹", "m", "green")]) + "]")
     pack.fn("join/progress", "$tellraw @s " + msg(
         {"text": "현재 진행률: ", "color": "gray"},
         {"text": "발전과제 $(a)/$(at) ($(ap)%)", "color": "yellow"}, {"text": " · ", "color": "dark_gray"},
@@ -602,11 +648,84 @@ data modify storage {NS}:log pre set value 1b
 function {NS}:gen/log_backfill
 data remove storage {NS}:log pre
 """)
+    # 새로 전시된 것의 순번 목록 (museum:log ev.i / ev.m, 최근 것이 앞).
+    # 플레이어의 li / lm = 마지막으로 접속해 있던 때의 순번 → 그보다 큰 순번이 '그 사람이 없는 동안 새로 생긴 것'
+    pack.fn("log/event", [
+        f'execute if data storage {NS}:tmp rec{{t:"a"}} run return 0',
+        f'data modify storage {NS}:tmp rec.l set value ""',
+        f'execute if data storage {NS}:tmp rec{{t:"i"}} run data modify storage {NS}:tmp rec.l set string storage {NS}:tmp rec.label 4',
+        f'execute if data storage {NS}:tmp rec{{t:"m"}} run data modify storage {NS}:tmp rec.l set string storage {NS}:tmp rec.label 2',
+        f"function {NS}:log/event_num with storage {NS}:tmp rec",
+        f"function {NS}:log/event_put with storage {NS}:tmp rec",
+    ])
+    pack.fn("log/event_num", [
+        f"$scoreboard players add #q$(t) {NS}.stat 1",
+        f"$execute store result storage {NS}:tmp rec.q int 1 run scoreboard players get #q$(t) {NS}.stat",
+    ])
+    pack.fn("log/event_put", f'$data modify storage {NS}:log ev.$(t) insert 0 value {{q:$(q),id:"$(id)",l:"$(l)",k:"$(k)"}}')
+    # 1.1.3 이하에서 올라왔거나 점수판이 지워진 경우: 달성 기록에 종류(t)를 붙이고 순번 목록을 만든다.
+    # 예전의 li / lm 은 개수였으므로, 가장 최근 것의 순번을 현재 개수로 맞추면 그대로 이어서 비교된다.
+    pack.fn("log/ev_migrate", f"""
+execute store success score #evnew {NS}.tmp unless score #qi {NS}.stat matches 0..
+execute if score #evnew {NS}.tmp matches 1 run function {NS}:log/ev_reset
+data modify storage {NS}:tmp ml set value []
+data modify storage {NS}:tmp mw set value []
+data modify storage {NS}:tmp mw set from storage {NS}:log list
+function {NS}:log/ev_migrate_step
+data modify storage {NS}:log list set from storage {NS}:tmp ml
+data remove storage {NS}:tmp mw
+data remove storage {NS}:tmp ml
+scoreboard players set #logv {NS}.stat 2
+""")
+    pack.fn("log/ev_reset", f"""
+data modify storage {NS}:log ev set value {{i:[],m:[]}}
+scoreboard players operation #qi {NS}.stat = #items {NS}.stat
+scoreboard players operation #qm {NS}.stat = #mobs {NS}.stat
+scoreboard players operation #mgi {NS}.tmp = #items {NS}.stat
+scoreboard players operation #mgm {NS}.tmp = #mobs {NS}.stat
+""")
+    pack.fn("log/ev_migrate_step", f"""
+execute unless data storage {NS}:tmp mw[0] run return 0
+execute if data storage {NS}:tmp mw[0].type run function {NS}:log/ev_migrate_one
+data remove storage {NS}:tmp mw[0]
+function {NS}:log/ev_migrate_step
+""")
+    # (type 이 없는 것은 1.1.3 이 잘못 만든 빈 항목이라 버린다)
+    pack.fn("log/ev_migrate_one", f"""
+data modify storage {NS}:tmp mw[0].t set value "a"
+data modify storage {NS}:tmp mc set string storage {NS}:tmp mw[0].description.contents[0].text 0 1
+execute if data storage {NS}:tmp {{mc:"아"}} run data modify storage {NS}:tmp mw[0].t set value "i"
+execute if data storage {NS}:tmp {{mc:"몹"}} run data modify storage {NS}:tmp mw[0].t set value "m"
+data modify storage {NS}:tmp ml append from storage {NS}:tmp mw[0]
+execute if score #evnew {NS}.tmp matches 1 run function {NS}:log/ev_migrate_ev
+""")
+    pack.fn("log/ev_migrate_ev", f"""
+data modify storage {NS}:tmp ms set value {{l:"",k:"",id:""}}
+data modify storage {NS}:tmp ms.id set from storage {NS}:tmp mw[0].item.id
+data modify storage {NS}:tmp ms.k set from storage {NS}:tmp mw[0].description.contents[1].translate
+execute if data storage {NS}:tmp {{mc:"아"}} run function {NS}:log/ev_migrate_i
+execute if data storage {NS}:tmp {{mc:"몹"}} run function {NS}:log/ev_migrate_m
+""")
+    pack.fn("log/ev_migrate_i", f"""
+execute store result storage {NS}:tmp ms.q int 1 run scoreboard players get #mgi {NS}.tmp
+scoreboard players remove #mgi {NS}.tmp 1
+function {NS}:log/ev_migrate_label with storage {NS}:tmp ms
+data modify storage {NS}:log ev.i append from storage {NS}:tmp ms
+""")
+    pack.fn("log/ev_migrate_label", f'$function {NS}:log/ev_migrate_label2 with storage {NS}:data item_index."$(id)"')
+    pack.fn("log/ev_migrate_label2", f'$data modify storage {NS}:tmp ms.l set value "#$(n)  $(p)"')
+    pack.fn("log/ev_migrate_m", f"""
+execute store result storage {NS}:tmp ms.q int 1 run scoreboard players get #mgm {NS}.tmp
+scoreboard players remove #mgm {NS}.tmp 1
+data modify storage {NS}:tmp ms.l set string storage {NS}:tmp mw[0].description.contents[0].text 2
+data modify storage {NS}:log ev.m append from storage {NS}:tmp ms
+""")
     pack.fn("log/record_with", [
         f'$execute if data storage {NS}:log map."$(t):$(id)" run return run data modify storage {NS}:log last set from storage {NS}:log map."$(t):$(id)".s',
         f'$data modify storage {NS}:tmp rec set value {{t:"$(t)",id:"$(id)",k:"$(k)",item:$(item),label:"$(label)"}}',
         f"function {NS}:log/stamp",
         f"function {NS}:log/write with storage {NS}:tmp rec",
+        f"function {NS}:log/event",
     ])
     pack.fn("log/stamp", f"""
 scoreboard players set #el {NS}.tmp 0
@@ -630,7 +749,8 @@ function {NS}:log/stamp_fmt with storage {NS}:tmp rec
 execute if data storage {NS}:log {{pre:1b}} run data modify storage {NS}:tmp rec.s set value "기록 시작 전"
 """)
     pack.fn("log/stamp_fmt", f'$data modify storage {NS}:tmp rec.s set value "$(d)일 $(h)시간 $(m)분"')
-    log_entry = snbt({"type": "minecraft:item", "item": "$(item)",
+    # t 는 창에서는 무시되고, 달성 기록을 종류별로 거를 때 쓴다
+    log_entry = snbt({"t": "$(t)", "type": "minecraft:item", "item": "$(item)",
                       "description": {"contents": [{"text": "$(label)  ", "color": "gray"},
                                                    {"translate": "$(k)", "color": "white"},
                                                    {"text": "    ⏱ $(s) · 게임 $(gd)일차", "color": "dark_aqua"}], "width": 300},
@@ -718,6 +838,7 @@ $execute unless data storage {NS}:data confirmed."$(id)" if data storage {NS}:da
 $data remove storage {NS}:data found."$(id)"
 scoreboard players remove #items {NS}.stat 1
 $data remove storage {NS}:log map."i:$(id)"
+$data remove storage {NS}:log ev.i[{{id:"$(id)"}}]
 $data modify storage {NS}:tmp um set from storage {NS}:data item_index."$(id)"
 function {NS}:items/unrecord2 with storage {NS}:tmp um
 """)
@@ -782,7 +903,7 @@ function {NS}:gen/mob_identify
         f'$execute if data storage {NS}:data mobs."$(id)" run return 0',
         f'$data modify storage {NS}:data mobs."$(id)" set value 1b',
         f"scoreboard players add #mobs {NS}.stat 1",
-        f'$function {NS}:log/record_with {{t:"m",id:"$(id)",k:"$(k)",item:{{id:"$(icon)"}},label:"몹 #$(n)"}}',
+        f'$function {NS}:log/record_with {{t:"m",id:"$(id)",k:"$(k)",item:{{id:"$(icon)"}},label:"몹 #$(n)  "}}',
         f"$execute if score #announce {NS}.cfg matches 1 run tellraw @a " + msg(
             {"text": "#$(n) ", "color": "gray"},
             {"translate": "$(k)", "fallback": "$(id)", "color": "aqua"},
@@ -813,8 +934,19 @@ execute as @a[scores={{{NS}.got=2..}},tag=!{NS}.joined] run tellraw @s {msg({"te
     hush = [f"execute store result score #ann {NS}.tmp run gamerule show_advancement_messages",
             "gamerule show_advancement_messages false"]
     unhush = [f"execute if score #ann {NS}.tmp matches 1 run gamerule show_advancement_messages true"]
-    pack.fn("adv/give", hush + ["$advancement grant @s only $(id)"] + unhush + [f"scoreboard players add @s {NS}.got 1"])
-    pack.fn("adv/give_c", hush + ["$advancement grant @s only $(id) $(c)"] + unhush)
+    pack.fn("adv/give", hush + ["$advancement grant @s only $(id)"] + unhush + [f'$function {NS}:adv/gave {{k:"$(k)"}}'])
+    # 조건 하나를 받아 과제가 완성되면 그 과제도 '받은 과제'로 센다 (이미 완성된 과제는 건너뜀)
+    pack.fn("adv/give_c", ["$execute if entity @s[advancements={$(id)=true}] run return 0"]
+            + hush + ["$advancement grant @s only $(id) $(c)"] + unhush
+            + [f'$execute if entity @s[advancements={{$(id)=true}}] run function {NS}:adv/gave {{k:"$(k)"}}'])
+    pack.fn("adv/gave", [
+        f"scoreboard players add @s {NS}.got 1",
+        f"execute unless entity @s[tag={NS}.joined] run return 0",
+        f'$data modify storage {NS}:tmp gv set value {{k:"$(k)"}}',
+        f"execute store result storage {NS}:tmp gv.p int 1 run scoreboard players get @s {NS}.pid",
+        f"function {NS}:adv/gave_add with storage {NS}:tmp gv",
+    ])
+    pack.fn("adv/gave_add", f'$data modify storage {NS}:tmp got.p$(p) append value {{q:1,l:"",k:"$(k)"}}')
     pack.fn("admin/team_reset", [
         f"data remove storage {NS}:data team",
         "tellraw @a " + msg({"text": "공유 모드에 저장된 발전과제 기록을 지웠습니다. (플레이어가 이미 받은 과제는 그대로입니다)", "color": "yellow"}),
@@ -830,7 +962,7 @@ execute if score #v {NS}.tmp matches {T_SETTINGS} run return run function {NS}:u
 execute if score #v {NS}.tmp matches {T_SEARCH} run return run function {NS}:ui/search
 execute if score #v {NS}.tmp matches {T_CHO}..{T_CHO + 3999999} run return run function {NS}:cho/open
 execute if score #v {NS}.tmp matches {T_PLAYTIME} run return run function {NS}:ui/playtime
-execute if score #v {NS}.tmp matches {T_LOG + 1}..{T_LOG + 999} run return run function {NS}:ui/log_page
+execute if score #v {NS}.tmp matches {T_LOG + 1}..{T_LOG + 3999} run return run function {NS}:ui/log_page
 execute if score #v {NS}.tmp matches {T_CLOSE} run return run dialog clear @s
 execute if score #v {NS}.tmp matches {T_ADV + 1}..{T_ADV + 999} run return run function {NS}:ui/adv_page
 execute if score #v {NS}.tmp matches {T_ITEM + 1}..{T_ITEM + 999} run return run function {NS}:ui/item_page
@@ -944,6 +1076,7 @@ scoreboard players operation #end {NS}.tmp += #size {NS}.tmp
 execute if score #end {NS}.tmp > #len {NS}.tmp run scoreboard players operation #end {NS}.tmp = #len {NS}.tmp
 execute store result storage {NS}:tmp pg.len int 1 run scoreboard players get #len {NS}.tmp
 function {NS}:ui/page_header with storage {NS}:tmp pg
+execute if data storage {NS}:tmp pg.tabs run data modify storage {NS}:tmp pg.body append from storage {NS}:tmp pg.tabs
 function {NS}:ui/page_loop
 execute if score #len {NS}.tmp matches 0 run function {NS}:ui/page_empty with storage {NS}:tmp pg
 data modify storage {NS}:tmp pg.body append value {snbt({"type": "minecraft:plain_message", "width": 320, "contents": [{"text": ""}] + nav_links()})}
@@ -1013,16 +1146,38 @@ function {NS}:gen/mob_list
 data modify storage {NS}:tmp pg set value {{title:"남은 몹",sub:"아직 전시 구역에 없는 몹:",empty:"★ 모두 완료했습니다! ★"}}
 function {NS}:ui/list_page
 """)
-    pack.fn("ui/log_page", f"""
-scoreboard players operation #p {NS}.tmp = #v {NS}.tmp
-scoreboard players remove #p {NS}.tmp {T_LOG}
-scoreboard players set #size {NS}.tmp {PAGE_LOG}
-scoreboard players set #base {NS}.tmp {T_LOG}
-data modify storage {NS}:tmp list set value []
-data modify storage {NS}:tmp list set from storage {NS}:log list
-data modify storage {NS}:tmp pg set value {{title:"달성 기록 (최근 순)",sub:"기록된 첫 달성:",empty:"아직 기록이 없습니다."}}
-function {NS}:ui/list_page
-""")
+    pack.fn("ui/log_page", [
+        f"scoreboard players set #k {NS}.tmp 1000",
+        f"scoreboard players operation #cat {NS}.tmp = #v {NS}.tmp",
+        f"scoreboard players remove #cat {NS}.tmp {T_LOG}",
+        f"scoreboard players operation #p {NS}.tmp = #cat {NS}.tmp",
+        f"scoreboard players operation #cat {NS}.tmp /= #k {NS}.tmp",
+        f"scoreboard players operation #p {NS}.tmp %= #k {NS}.tmp",
+        f"scoreboard players operation #base {NS}.tmp = #v {NS}.tmp",
+        f"scoreboard players operation #base {NS}.tmp -= #p {NS}.tmp",
+        f"scoreboard players set #size {NS}.tmp {PAGE_LOG}",
+        f"data modify storage {NS}:tmp list set value []",
+        f"data modify storage {NS}:tmp lt set value {{}}",
+        *[f"execute store result storage {NS}:tmp lt.n{c} int 1 if data storage {NS}:log list[{flt}]"
+          for c, flt in enumerate(["", *(f'{{t:"{t}"}}' for t, _ in LOG_CATS[1:])])],
+        *[f"execute if score #cat {NS}.tmp matches {c} run function {NS}:ui/log_cat{c} with storage {NS}:tmp lt" for c in range(len(LOG_CATS))],
+        f"function {NS}:ui/list_page",
+    ])
+    for c, (t, name) in enumerate(LOG_CATS):
+        # 지금 보는 종류는 흰색 굵은 글씨, 나머지는 눌러서 바꾸는 링크
+        tabs = [{"text": ""}]
+        for c2, (_, name2) in enumerate(LOG_CATS):
+            if c2:
+                tabs.append({"text": "    "})
+            label = f"{name2} $(n{c2})"
+            tabs.append({"text": f"[{label}]", "color": "white", "bold": True} if c2 == c else
+                        {"text": label, "color": "aqua", "underlined": True,
+                         "click_event": {"action": "run_command", "command": f"/trigger {NS} set {T_LOG + 1000 * c2 + 1}"}})
+        page = {"title": "달성 기록" + (f" – {name}" if t else ""), "sub": "최근 순, 첫 달성", "empty": "아직 기록이 없습니다.",
+                "tabs": {"type": "minecraft:plain_message", "width": 320, "contents": tabs}}
+        flt = f'{{t:"{t}"}}' if t else ""
+        pack.fn(f"ui/log_cat{c}", [f"data modify storage {NS}:tmp list append from storage {NS}:log list[{flt}]",
+                                   f"$data modify storage {NS}:tmp pg set value {snbt(page)}"])
     pack.fn("ui/playtime", [
         f"tag @s add {NS}.caller",
         "tellraw @s " + msg({"text": "접속 중인 플레이어의 플레이타임:", "color": "yellow"}),
@@ -1303,7 +1458,7 @@ function {NS}:admin/area_migrate2 with storage {NS}:tmp mg
         f"schedule clear {NS}:draw",
         f"kill @e[type=minecraft:marker,tag={NS}.p1]",
         f"execute if score #pt_tab {NS}.cfg matches 1 run scoreboard objectives setdisplay list",
-        *[f"scoreboard objectives remove {NS}.{o}" for o in ("dx", "dy", "dz", "pt", "pth", "ptm", "got", "left", "li", "lm", "ses")],
+        *[f"scoreboard objectives remove {NS}.{o}" for o in ("dx", "dy", "dz", "pt", "pth", "ptm", "got", "left", "li", "lm", "ses", "pid")],
         f"scoreboard objectives remove {NS}",
         f"scoreboard objectives remove {NS}.stat",
         f"scoreboard objectives remove {NS}.adv",
@@ -1351,8 +1506,10 @@ function {NS}:admin/area_migrate2 with storage {NS}:tmp mg
     init += [f"scoreboard players set #items_total {NS}.stat {len(items)}",
              f"scoreboard players set #mobs_total {NS}.stat {len(mobs)}",
              f"scoreboard players set #adv_total {NS}.stat {len(advs)}"]
-    # 1.1.2 까지 이름 구분 없이 저장된 달성 기록을 새 이름으로 바꾼다
-    init += [f'data modify storage {NS}:log list[{{item:{{id:"{x["id"]}"}},description:{{contents:[{{translate:"{x["k0"]}"}}]}}}}].description.contents[1].translate set value "{x["k"]}"'
+    # 1.1.2 까지 이름 구분 없이 저장된 달성 기록을 새 이름으로 바꾼다.
+    # data modify 는 list[{조건}] 에 맞는 것이 없으면 빈 항목을 새로 만들어 버리므로 (1.1.3 의 버그) 반드시 if data 로 먼저 확인한다.
+    old = lambda x: f'storage {NS}:log list[{{item:{{id:"{x["id"]}"}},description:{{contents:[{{translate:"{x["k0"]}"}}]}}}}]'
+    init += [f'execute if data {old(x)} run data modify {old(x)}.description.contents[1].translate set value "{x["k"]}"'
              for x in items if x["k"] != x["k0"]]
     pack.fn("gen/init_data", init)
 
@@ -1403,7 +1560,7 @@ function {NS}:admin/area_migrate2 with storage {NS}:tmp mg
         adv_sync.append(f'execute unless data storage {NS}:data team.a."{a["id"]}" if entity @a[{sel},limit=1] '
                         f'run function {NS}:adv/team_add {snbt({"id": a["id"], "t": tkey})}')
         adv_sync_c.append(f'execute if data storage {NS}:data team.a."{a["id"]}" as @a[advancements={{{a["id"]}=false}}] '
-                          f'run function {NS}:adv/give {snbt({"id": a["id"]})}')
+                          f'run function {NS}:adv/give {snbt({"id": a["id"], "k": tkey})}')
         if a["sync_criteria"]:
             for c in a["criteria"]:
                 pred = adv_pred(a["id"], c)
@@ -1412,7 +1569,7 @@ function {NS}:admin/area_migrate2 with storage {NS}:tmp mg
                                 f"run data modify storage {NS}:data {key} set value 1b")
                 # 과제 전체가 이미 공유됐으면 위의 give 가 처리하므로 조건 단위는 건너뛴다
                 adv_sync_c.append(f'execute unless data storage {NS}:data team.a."{a["id"]}" if data storage {NS}:data {key} '
-                                  f"as @a unless predicate {snbt(pred)} run function {NS}:adv/give_c {snbt({'id': a['id'], 'c': c})}")
+                                  f"as @a unless predicate {snbt(pred)} run function {NS}:adv/give_c {snbt({'id': a['id'], 'c': c, 'k': tkey})}")
     pack.fn("gen/adv_list", adv_list)
     log_adv = []
     for a in advs:
@@ -1426,7 +1583,7 @@ function {NS}:admin/area_migrate2 with storage {NS}:tmp mg
         rec = {"t": "i", "id": x["id"], "k": x["k"], "item": {"id": x["id"]}, "label": f"아이템 #{x['n']}  {x['p']}"}
         backfill.append(f'execute if data storage {NS}:data found."{x["id"]}" run function {NS}:log/record_with {snbt(rec)}')
     for x in mobs:
-        rec = {"t": "m", "id": x["id"], "k": x["k"], "item": {"id": x["icon"]}, "label": f"몹 #{x['n']}"}
+        rec = {"t": "m", "id": x["id"], "k": x["k"], "item": {"id": x["icon"]}, "label": f"몹 #{x['n']}  "}
         backfill.append(f'execute if data storage {NS}:data mobs."{x["id"]}" run function {NS}:log/record_with {snbt(rec)}')
     backfill.append(f"function {NS}:gen/log_adv")
     pack.fn("gen/log_backfill", backfill)

@@ -5,7 +5,8 @@ execute as @e[type=#museum:frames,tag=museum.placed] unless items entity @s cont
 function museum:gen/log_adv
 execute as @a run function museum:pt/update
 scoreboard players set @a museum.got 0
+data remove storage museum:tmp got
 execute if score #shared museum.cfg matches 1 run function museum:adv/sync
 execute as @a[tag=museum.joined] run function museum:join/summary
-scoreboard players operation @a museum.li = #items museum.stat
-scoreboard players operation @a museum.lm = #mobs museum.stat
+scoreboard players operation @a museum.li = #qi museum.stat
+scoreboard players operation @a museum.lm = #qm museum.stat

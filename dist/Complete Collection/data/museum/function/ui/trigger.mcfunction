@@ -6,7 +6,7 @@ execute if score #v museum.tmp matches 9000 run return run function museum:ui/se
 execute if score #v museum.tmp matches 8 run return run function museum:ui/search
 execute if score #v museum.tmp matches 10000000..13999999 run return run function museum:cho/open
 execute if score #v museum.tmp matches 3 run return run function museum:ui/playtime
-execute if score #v museum.tmp matches 5001..5999 run return run function museum:ui/log_page
+execute if score #v museum.tmp matches 5001..8999 run return run function museum:ui/log_page
 execute if score #v museum.tmp matches 9 run return run dialog clear @s
 execute if score #v museum.tmp matches 1001..1999 run return run function museum:ui/adv_page
 execute if score #v museum.tmp matches 2001..2999 run return run function museum:ui/item_page

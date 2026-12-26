@@ -19,6 +19,6 @@ scoreboard players operation #j museum.tmp = #mobs museum.stat
 scoreboard players operation #j museum.tmp *= #c100 museum.stat
 execute if score #mobs_total museum.stat matches 1.. run scoreboard players operation #j museum.tmp /= #mobs_total museum.stat
 execute store result storage museum:tmp j.mp int 1 run scoreboard players get #j museum.tmp
-execute if entity @s[tag=museum.known] run function museum:join/diff
+execute if entity @s[tag=museum.known] if score @s museum.li matches 0.. run function museum:join/diff
 tag @s add museum.known
 function museum:join/progress with storage museum:tmp j

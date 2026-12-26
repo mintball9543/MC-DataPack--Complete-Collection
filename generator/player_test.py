@@ -109,7 +109,7 @@ class Bot:
             elif n == "add_entity":
                 eid, o = rvi(d); typ, _ = rvi(d, o + 16)
                 if typ == FRAME: self.frames.append(eid)
-            elif n == "show_dialog": self.dialogs += 1
+            elif n == "show_dialog": self.dialogs += 1; self.window = d.decode("utf-8", "replace")
             elif n == "clear_dialog": self.clears += 1
             elif n == "system_chat": self.chat.append(d.decode("utf-8", "replace"))
 
@@ -238,6 +238,9 @@ def part_main():
         j = [c for c in b.chat if "지난 접속 이후" in c]
         check("rejoin: shows advancements +2 (shared) and items +1 since last time",
               len(j) == 1 and "발전과제 +2" in j[0] and "아이템 +1" in j[0] and "몹 +0" in j[0], b.chat[-4:])
+        check("rejoin: hover lists exactly the new names",
+              len(j) == 1 and "item.minecraft.gold_ingot" in j[0] and "advancements.nether.root.title" in j[0]
+              and "advancements.story.mine_stone.title" in j[0] and "minecraft.diamond" not in j[0] and "없음" in j[0], j)
         pg = [c for c in b.chat if "현재 진행률" in c]
         check("rejoin: progress line with counts and percent", len(pg) == 1 and re.search(r"몹 \d+/\d+ \(\d+%\)", pg[0]) is not None, pg)
         check("shared: offline achiever's advancement given", has("BotB", "nether/root") and has("BotB", "story/mine_stone"))
@@ -261,6 +264,14 @@ def part_main():
                       (5001, "log"), (10000000, "consonant search"), (10740800, "ㄷㅇㅇ"), (9000, "settings"), (8, "text search")]:
             k = a.dialogs; a.cmd(f"trigger museum set {v}"); time.sleep(0.8)
             check(f"window: {nm}", a.dialogs == k + 1)
+        kinds = {}
+        for v, t, nm in [(5001, "", ""), (6001, "a", " – 발전과제"), (7001, "i", " – 아이템"), (8001, "m", " – 몹")]:
+            k = a.dialogs; a.cmd(f"trigger museum set {v}"); time.sleep(0.8)
+            cnt = lambda q: int((re.findall(r"[Cc]ount: (\d+)", S.cmd(f"execute if data storage museum:tmp list[{q}]", 0.3)) or ["0"])[-1])
+            kinds[t] = cnt(""); only = cnt('{t:"%s"}' % t) if t else kinds[t]
+            check(f"log category{nm or ' (all)'}: opens, shows only its kind", a.dialogs == k + 1 and "달성 기록" + nm in a.window
+                  and kinds[t] == only > 0 and f"set {5001 + 1000 * (('', 'a', 'i', 'm').index(t) + 1) % 4000 if t else 6001}" in a.window, (kinds, only, a.window[:300]))
+        check("log categories add up", kinds[""] == kinds["a"] + kinds["i"] + kinds["m"], kinds)
         k = a.clears; a.cmd("trigger museum set 9"); time.sleep(0.8)
         check("close", a.clears == k + 1)
 
@@ -330,6 +341,8 @@ def part_late_install():
               'description:{contents:[{text:"x"},{translate:"item.minecraft.music_disc_mall"},{text:"t"}],width:300}}')
         n0 = len([c for c in b.chat if "현재 진행률" in c]); S.cmd("reload", 6); time.sleep(1.5)
         check("old log entry gets its distinct name", "jukebox_song.minecraft.mall" in S.cmd("data get storage museum:log list"))
+        tot = [re.findall(r"[Cc]ount: (\d+)", S.cmd("execute if data storage museum:log " + q)) for q in ("list[]", 'list[{type:"minecraft:item"}]')]
+        check("loading creates no broken log entries", tot[0] == tot[1] and tot[0], tot)
         check("/reload does not count as a join", len([c for c in b.chat if "현재 진행률" in c]) == n0)
         S.cmd("save-all flush", 1.5); S.p.kill(); S.p.wait(); time.sleep(1)
         S = Server(fresh=False); b = Bot("BotC"); b.ready.wait(25); time.sleep(3)

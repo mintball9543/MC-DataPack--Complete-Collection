@@ -1,0 +1,1 @@
+$data modify storage museum:tmp pt.body set value [{"type":"minecraft:plain_message","width":320,"contents":[{"text":"오늘 = 오전 6시 ~ 다음 날 오전 5시 59분","color":"yellow"},{"text":"\n현재 $(now)","color":"gray"}]}]

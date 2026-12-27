@@ -47,4 +47,6 @@ execute store result storage museum:tmp m.gd int 1 run scoreboard players get #g
 function museum:pt/update
 execute store result storage museum:tmp m.ph int 1 run scoreboard players get @s museum.pth
 execute store result storage museum:tmp m.pm int 1 run scoreboard players get @s museum.ptm
+data modify storage museum:tmp m.td set value ""
+execute if score #ckF museum.stat matches 1 if score @s museum.day = #ckD museum.stat run function museum:ui/menu_today
 function museum:ui/menu_bars with storage museum:tmp m

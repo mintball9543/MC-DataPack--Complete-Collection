@@ -24,7 +24,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HERE = os.path.dirname(os.path.abspath(__file__))
 NS = "museum"
 PACK_NAME = "Complete Collection"
-PACK_VERSION = "1.1.4"
+PACK_VERSION = "1.1.5"
+TZ_HOURS = 9              # 한국 시간 (UTC+9)
+DAY_START = 6             # 당일 플레이타임이 새로 시작하는 시각
 HOVER_MAX = 20            # 접속 안내에 마우스를 올렸을 때 보여줄 이름 수
 
 # 트리거 값 (scoreboard trigger "museum")
@@ -409,7 +411,7 @@ def generate(m, pack):
         "actions": [btn("진행 현황", T_MENU), btn("세부 진행도", T_DETAIL_MENU),
                     btn("남은 발전과제", T_ADV + 1), btn("남은 아이템", T_ITEM + 1),
                     btn("남은 몹", T_MOB + 1), btn("이름 검색", T_CHO),
-                    btn("달성 기록", T_LOG + 1), btn("플레이타임 (채팅)", T_PLAYTIME),
+                    btn("달성 기록", T_LOG + 1), btn("플레이타임", T_PLAYTIME),
                     btn("설정 (관리자)", T_SETTINGS)],
         "columns": 2,
         "exit_action": close_btn("gui.back"),
@@ -466,6 +468,8 @@ scoreboard objectives add {NS}.li dummy
 scoreboard objectives add {NS}.lm dummy
 scoreboard objectives add {NS}.ses dummy
 scoreboard objectives add {NS}.pid dummy
+scoreboard objectives add {NS}.pb dummy
+scoreboard objectives add {NS}.day dummy
 scoreboard players add #session {NS}.stat 1
 scoreboard players operation @a {NS}.ses = #session {NS}.stat
 execute unless score #shared {NS}.cfg matches 0..1 run scoreboard players set #shared {NS}.cfg 0
@@ -484,10 +488,13 @@ scoreboard players set #c86400 {NS}.stat 86400
 execute unless score #show_areas {NS}.cfg matches 0..1 run scoreboard players set #show_areas {NS}.cfg 0
 execute unless score #pt_tab {NS}.cfg matches 0..1 run scoreboard players set #pt_tab {NS}.cfg 1
 function {NS}:gen/init_data
+function {NS}:gen/clock_table
 function {NS}:gen/search_index
 function {NS}:gen/recount_items
 function {NS}:gen/recount_mobs
 stopwatch create {NS}:play
+stopwatch create {NS}:clock
+function {NS}:clock/load
 execute unless score #logv {NS}.stat matches 2.. run function {NS}:log/ev_migrate
 execute unless data storage {NS}:log started run function {NS}:log/first_install
 execute if score #pt_tab {NS}.cfg matches 1 run scoreboard objectives setdisplay list {NS}.pt
@@ -511,6 +518,10 @@ execute as @e[type=#{NS}:frames,tag=!{NS}.placed] run function {NS}:items/watch
 
     pack.fn("slow", f"""
 schedule function {NS}:slow 20t replace
+function {NS}:clock/tick
+execute as @a[tag={NS}.joined] at @s run function {NS}:clock/read
+execute as @a[tag=!{NS}.reg] at @s run function {NS}:clock/read
+execute if score #ckF {NS}.stat matches 1 run function {NS}:clock/day
 execute as @e[type=minecraft:marker,tag={NS}.area,tag=!{NS}.box] at @s run function {NS}:admin/area_migrate
 execute as @e[type=minecraft:marker,tag={NS}.box] at @s run function {NS}:mobs/scan_area
 execute as @e[type=#{NS}:frames,tag={NS}.placed] unless items entity @s contents * run function {NS}:items/frame_empty
@@ -747,21 +758,163 @@ scoreboard players add #gd {NS}.tmp 1
 execute store result storage {NS}:tmp rec.gd int 1 run scoreboard players get #gd {NS}.tmp
 function {NS}:log/stamp_fmt with storage {NS}:tmp rec
 execute if data storage {NS}:log {{pre:1b}} run data modify storage {NS}:tmp rec.s set value "기록 시작 전"
+data modify storage {NS}:tmp rec merge value {{dt:"",dw:""}}
+execute if score #ckF {NS}.stat matches 1 unless data storage {NS}:log {{pre:1b}} run function {NS}:clock/stamp
 """)
     pack.fn("log/stamp_fmt", f'$data modify storage {NS}:tmp rec.s set value "$(d)일 $(h)시간 $(m)분"')
     # t 는 창에서는 무시되고, 달성 기록을 종류별로 거를 때 쓴다
     log_entry = snbt({"t": "$(t)", "type": "minecraft:item", "item": "$(item)",
                       "description": {"contents": [{"text": "$(label)  ", "color": "gray"},
                                                    {"translate": "$(k)", "color": "white"},
-                                                   {"text": "    ⏱ $(s) · 게임 $(gd)일차", "color": "dark_aqua"}], "width": 300},
+                                                   {"text": "\n$(dw)⏱ $(s) · 게임 $(gd)일차", "color": "dark_aqua"}], "width": 300},
                       "show_tooltip": False}).replace('"item":"$(item)"', '"item":$(item)')
     pack.fn("log/write", [
-        f'$data modify storage {NS}:log map."$(t):$(id)" set value {{s:"$(s)",gd:$(gd)}}',
+        f'$data modify storage {NS}:log map."$(t):$(id)" set value {{s:"$(s)",gd:$(gd),dt:"$(dt)"}}',
         f"$data modify storage {NS}:log list insert 0 value {log_entry}",
         f"data modify storage {NS}:log last set from storage {NS}:tmp rec.s",
     ])
 
+    # ---------------- 실제 시각
+    # 정품 인증으로 접속하면 서버가 받는 프로필(textures)에 발급 시각(UTC)이 들어 있다. 이것을 플레이어 머리 아이템으로 꺼내 읽고,
+    # 그 뒤로는 stopwatch(실제 시간)로 이어서 센다. 발급 시각은 항상 지금보다 과거이므로 여러 값 중 가장 늦은 것을 쓴다.
+    #   #ckF  이번에 월드가 켜진 뒤 시각을 확인했는가 (0 이면 날짜·당일 기록을 쓰지 않는다)
+    #   #ckT  지금 (UTC 초)    #ckT0 / #ckC0  기준 시각과 그때의 stopwatch    #ckD  오늘 번호 (DAY_START 시에 바뀜)
+    import base64
+    head = base64.b64encode(b'{\n  "timestamp" : ').decode()
+    assert len(head) == 24 and "=" not in head
+    pack.json(f"data/{NS}/loot_table/player_head.json", {"type": "minecraft:chest", "pools": [{"rolls": 1, "entries": [
+        {"type": "minecraft:item", "name": "minecraft:player_head",
+         "modifier": {"type": "minecraft:fill_player_head", "entity": "this"}}]}]})
+    # 숫자 3개 = base64 4글자 → 표에서 찾는다
+    pack.fn("gen/clock_table", [f"data modify storage {NS}:clk t set value "
+                                + snbt({base64.b64encode(b"%03d" % i).decode(): i for i in range(1000)}),
+                                f"data modify storage {NS}:clk p set value " + snbt(["%02d" % i for i in range(60)])])
+    pack.fn("clock/load", f"""
+execute unless entity @a run scoreboard players set #ckF {NS}.stat 0
+execute store result score #ckC0 {NS}.stat run stopwatch query {NS}:clock 1
+execute if score #ckT {NS}.stat matches 1.. run scoreboard players operation #ckT0 {NS}.stat = #ckT {NS}.stat
+""")
+    pack.fn("clock/tick", f"""
+execute store result score #ckC {NS}.tmp run stopwatch query {NS}:clock 1
+execute unless score #ckT0 {NS}.stat matches 1.. run return 0
+scoreboard players operation #ckT {NS}.stat = #ckT0 {NS}.stat
+scoreboard players operation #ckT {NS}.stat += #ckC {NS}.tmp
+scoreboard players operation #ckT {NS}.stat -= #ckC0 {NS}.stat
+""")
+    hd = f"@e[type=minecraft:item_display,tag={NS}.head,limit=1]"
+    prof = f'{hd} item.components."minecraft:profile"'
+    tex = prof + '.properties[{name:"textures"}].value'
+    pack.fn("clock/read", [
+        f'summon minecraft:item_display ~ ~ ~ {{Tags:["{NS}.head"]}}',
+        f"loot replace entity {hd} contents loot {NS}:player_head",
+        f"data modify storage {NS}:tmp ck set value {{}}",
+        f"data modify storage {NS}:tmp ck.n set from entity {prof}.name",
+        *[f"data modify storage {NS}:tmp ck.{k} set string entity {tex} {i} {i + n}" for k, i, n in (("h", 0, 24), ("a", 24, 4), ("b", 28, 4), ("c", 32, 4))],
+        f"kill @e[type=minecraft:item_display,tag={NS}.head]",
+        f"execute if data storage {NS}:tmp ck.n run function {NS}:pt/register with storage {NS}:tmp ck",
+        f'execute if data storage {NS}:tmp ck{{h:"{head}"}} run function {NS}:clock/decode with storage {NS}:tmp ck',
+    ])
+    pack.fn("clock/decode", [
+        *[f'$execute unless data storage {NS}:clk t."$({k})" run return 0' for k in "abc"],
+        *[f'$execute store result score #ck{k} {NS}.tmp run data get storage {NS}:clk t."$({k})" {mul}' for k, mul in (("a", 10000000), ("b", 10000), ("c", 10))],
+        f"scoreboard players operation #cka {NS}.tmp += #ckb {NS}.tmp",
+        f"scoreboard players operation #cka {NS}.tmp += #ckc {NS}.tmp",
+        f"scoreboard players set #ckF {NS}.stat 1",
+        f"execute if score #ckT {NS}.stat >= #cka {NS}.tmp run return 0",
+        f"scoreboard players operation #ckT0 {NS}.stat = #cka {NS}.tmp",
+        f"scoreboard players operation #ckC0 {NS}.stat = #ckC {NS}.tmp",
+        f"scoreboard players operation #ckT {NS}.stat = #cka {NS}.tmp",
+    ])
+    pack.fn("clock/day", f"""
+scoreboard players operation #ckD {NS}.stat = #ckT {NS}.stat
+scoreboard players add #ckD {NS}.stat {(TZ_HOURS - DAY_START) * 3600}
+scoreboard players operation #ckD {NS}.stat /= #c86400 {NS}.stat
+execute as @a unless score @s {NS}.day = #ckD {NS}.stat run function {NS}:pt/new_day
+scoreboard players operation #ckL {NS}.tmp = #ckT {NS}.stat
+scoreboard players add #ckL {NS}.tmp {TZ_HOURS * 3600}
+scoreboard players operation #ckL {NS}.tmp /= #c86400 {NS}.stat
+execute unless score #ckL {NS}.tmp = #ckL {NS}.stat run function {NS}:clock/date
+""")
+    # 1970-01-01 부터의 날수(#ckL) → "2026-12-27" (2000-03-01 을 기준으로 하는 달력 계산, 2400년까지 유효)
+    def calc(*steps):
+        out = []
+        for dst, op, arg in steps:
+            if isinstance(arg, int):
+                if op in "+-":
+                    out.append(f"scoreboard players {'add' if op == '+' else 'remove'} #{dst} {NS}.tmp {arg}")
+                    continue
+                out.append(f"scoreboard players set #k {NS}.tmp {arg}")
+                arg = "k"
+            out.append(f"scoreboard players operation #{dst} {NS}.tmp {'=' if op == '=' else op + '='} #{arg} {NS}.tmp")
+        return out
+    pack.fn("clock/date", [
+        f"scoreboard players operation #ckL {NS}.stat = #ckL {NS}.tmp",
+        *calc(("e", "=", "ckL"), ("e", "-", 5 * 146097 - 719468),                                    # 기준일부터의 날수
+              ("yy", "=", "e"), ("x", "=", "e"), ("x", "/", 1460), ("yy", "-", "x"), ("x", "=", "e"), ("x", "/", 36524), ("yy", "+", "x"),
+              ("x", "=", "e"), ("x", "/", 146096), ("yy", "-", "x"), ("yy", "/", 365),                   # 햇수
+              ("x", "=", "yy"), ("x", "*", 365), ("e", "-", "x"), ("x", "=", "yy"), ("x", "/", 4), ("e", "-", "x"),
+              ("x", "=", "yy"), ("x", "/", 100), ("e", "+", "x"),                                        # 3월 1일부터의 날수
+              ("mo", "=", "e"), ("mo", "*", 5), ("mo", "+", 2), ("mo", "/", 153),
+              ("x", "=", "mo"), ("x", "*", 153), ("x", "+", 2), ("x", "/", 5), ("e", "-", "x"), ("e", "+", 1),
+              ("mo", "+", 3), ("yy", "+", 2000)),
+        f"execute if score #mo {NS}.tmp matches 13.. run scoreboard players add #yy {NS}.tmp 1",
+        f"execute if score #mo {NS}.tmp matches 13.. run scoreboard players remove #mo {NS}.tmp 12",
+        *[f"execute store result storage {NS}:tmp ld.{k} int 1 run scoreboard players get #{h} {NS}.tmp" for k, h in (("y", "yy"), ("m", "mo"), ("d", "e"))],
+        f"function {NS}:clock/date2 with storage {NS}:tmp ld",
+        f"function {NS}:clock/date3 with storage {NS}:tmp ld",
+    ])
+    pack.fn("clock/date2", [f"$data modify storage {NS}:tmp ld.{k}{k} set from storage {NS}:clk p[$({k})]" for k in "md"])
+    pack.fn("clock/date3", f'$data modify storage {NS}:clk date set value "$(y)-$(mm)-$(dd)"')
+    # 지금 시각 → {NS}:tmp lc.now "2026-12-27 22:30"
+    pack.fn("clock/now", f"""
+scoreboard players operation #lt {NS}.tmp = #ckT {NS}.stat
+scoreboard players add #lt {NS}.tmp {TZ_HOURS * 3600}
+scoreboard players operation #lt {NS}.tmp %= #c86400 {NS}.stat
+scoreboard players operation #lh {NS}.tmp = #lt {NS}.tmp
+scoreboard players operation #lh {NS}.tmp /= #c3600 {NS}.stat
+scoreboard players operation #lt {NS}.tmp %= #c3600 {NS}.stat
+scoreboard players operation #lt {NS}.tmp /= #c60 {NS}.stat
+execute store result storage {NS}:tmp lc.h int 1 run scoreboard players get #lh {NS}.tmp
+execute store result storage {NS}:tmp lc.m int 1 run scoreboard players get #lt {NS}.tmp
+data modify storage {NS}:tmp lc.date set from storage {NS}:clk date
+function {NS}:clock/now2 with storage {NS}:tmp lc
+function {NS}:clock/now3 with storage {NS}:tmp lc
+""")
+    pack.fn("clock/now2", [f"$data modify storage {NS}:tmp lc.{k}{k} set from storage {NS}:clk p[$({k})]" for k in "hm"])
+    pack.fn("clock/now3", f'$data modify storage {NS}:tmp lc.now set value "$(date) $(hh):$(mm)"')
+    # 달성 기록에 남길 실제 날짜: rec.dt "2026-12-27 22:30", rec.dw 는 창에 붙일 "2026-12-27 22:30 · "
+    pack.fn("clock/stamp", f"""
+function {NS}:clock/now
+data modify storage {NS}:tmp rec.dt set from storage {NS}:tmp lc.now
+function {NS}:clock/stamp2 with storage {NS}:tmp rec
+""")
+    pack.fn("clock/stamp2", f'$data modify storage {NS}:tmp rec.dw set value "$(dt) · "')
+
     # ---------------- playtime (per player)
+    # pb = 오늘이 시작될 때의 플레이타임 → 오늘 플레이타임 = pt - pb (day 가 오늘 번호와 같을 때만)
+    pack.fn("pt/new_day", f"""
+scoreboard players operation @s {NS}.pb = @s {NS}.pt
+scoreboard players operation @s {NS}.day = #ckD {NS}.stat
+""")
+    # 접속한 적 있는 사람의 이름 목록 (점수는 접속하지 않아도 이름으로 읽을 수 있다)
+    pack.fn("pt/register", f"""
+tag @s add {NS}.reg
+$execute unless data storage {NS}:play p[{{n:"$(n)"}}] run data modify storage {NS}:play p append value {{n:"$(n)"}}
+""")
+    # #f 틱 → {NS}:tmp hm "3시간 12분"
+    pack.fn("pt/hm", f"""
+scoreboard players operation #fh {NS}.tmp = #f {NS}.tmp
+scoreboard players operation #fh {NS}.tmp /= #c72000 {NS}.stat
+scoreboard players operation #f {NS}.tmp %= #c72000 {NS}.stat
+scoreboard players operation #f {NS}.tmp /= #c1200 {NS}.stat
+execute store result storage {NS}:tmp hq.h int 1 run scoreboard players get #fh {NS}.tmp
+execute store result storage {NS}:tmp hq.m int 1 run scoreboard players get #f {NS}.tmp
+function {NS}:pt/hm2 with storage {NS}:tmp hq
+""")
+    pack.fn("pt/hm2", f"""
+$data modify storage {NS}:tmp hm set value "$(m)분"
+$execute if score #fh {NS}.tmp matches 1.. run data modify storage {NS}:tmp hm set value "$(h)시간 $(m)분"
+""")
     pack.fn("pt/update", f"""
 scoreboard players operation @s {NS}.pth = @s {NS}.pt
 scoreboard players operation @s {NS}.pth /= #c72000 {NS}.stat
@@ -1018,6 +1171,8 @@ function {NS}:ui/menu
         f"function {NS}:pt/update",
         f"execute store result storage {NS}:tmp m.ph int 1 run scoreboard players get @s {NS}.pth",
         f"execute store result storage {NS}:tmp m.pm int 1 run scoreboard players get @s {NS}.ptm",
+        f'data modify storage {NS}:tmp m.td set value ""',
+        f"execute if score #ckF {NS}.stat matches 1 if score @s {NS}.day = #ckD {NS}.stat run function {NS}:ui/menu_today",
         f"function {NS}:ui/menu_bars with storage {NS}:tmp m",
     ]
     pack.fn("ui/menu", menu)
@@ -1047,12 +1202,12 @@ function {NS}:ui/menu
             {"type": "minecraft:plain_message", "width": 320, "contents": [
                 {"text": "⏱ 플레이 시작 후 ", "color": "gray"}, {"text": "$(ed)일 $(eh)시간 $(em)분", "color": "white"},
                 {"text": "  · 게임 $(gd)일차", "color": "gray"},
-                {"text": "  · 내 플레이타임 ", "color": "gray"}, {"text": "$(ph)시간 $(pm)분", "color": "white"}]},
+                {"text": "  · 내 플레이타임 ", "color": "gray"}, {"text": "$(ph)시간 $(pm)분", "color": "white"}, {"text": "$(td)", "color": "gray"}]},
         ],
         "actions": [btn("남은 발전과제", T_ADV + 1), btn("세부 진행도", T_DETAIL_MENU),
                     btn("남은 아이템", T_ITEM + 1), btn("남은 몹", T_MOB + 1),
                     btn("이름 검색", T_CHO), btn("달성 기록", T_LOG + 1),
-                    btn("플레이타임 (채팅)", T_PLAYTIME), btn("설정 (관리자)", T_SETTINGS)],
+                    btn("플레이타임", T_PLAYTIME), btn("설정 (관리자)", T_SETTINGS)],
         "columns": 2,
         "exit_action": close_btn("gui.done"),
     }
@@ -1178,18 +1333,85 @@ function {NS}:ui/list_page
         flt = f'{{t:"{t}"}}' if t else ""
         pack.fn(f"ui/log_cat{c}", [f"data modify storage {NS}:tmp list append from storage {NS}:log list[{flt}]",
                                    f"$data modify storage {NS}:tmp pg set value {snbt(page)}"])
+    pack.fn("ui/menu_today", f"""
+scoreboard players operation #f {NS}.tmp = @s {NS}.pt
+scoreboard players operation #f {NS}.tmp -= @s {NS}.pb
+function {NS}:pt/hm
+function {NS}:ui/menu_today2 with storage {NS}:tmp
+""")
+    pack.fn("ui/menu_today2", f'$data modify storage {NS}:tmp m.td set value " (오늘 $(hm))"')
     pack.fn("ui/playtime", [
-        f"tag @s add {NS}.caller",
-        "tellraw @s " + msg({"text": "접속 중인 플레이어의 플레이타임:", "color": "yellow"}),
-        f"execute as @a run function {NS}:pt/update",
-        f"execute as @a run tellraw @a[tag={NS}.caller] " + snbt([
-            {"text": "  - ", "color": "gray"}, {"selector": "@s", "color": "aqua"}, {"text": "   "},
-            {"score": {"name": "@s", "objective": f"{NS}.pth"}, "color": "white"}, {"text": "시간 ", "color": "white"},
-            {"score": {"name": "@s", "objective": f"{NS}.ptm"}, "color": "white"}, {"text": "분", "color": "white"}]),
-        "tellraw @s " + snbt({"text": "  (Tab 키를 누르면 이름 옆에서도 볼 수 있어요)", "color": "dark_gray"}),
-        f"tag @s remove {NS}.caller",
-        "dialog clear @s",
+        f"data modify storage {NS}:tmp pl set value []",
+        f"data modify storage {NS}:tmp pw set value []",
+        f"data modify storage {NS}:tmp pw set from storage {NS}:play p",
+        f"function {NS}:ui/playtime_loop",
+        f"execute if score #ckF {NS}.stat matches 1 run function {NS}:ui/playtime_clock",
+        f"execute unless score #ckF {NS}.stat matches 1 run data modify storage {NS}:tmp pt.body set value [" + snbt(
+            {"type": "minecraft:plain_message", "width": 320, "contents": {
+                "text": "실제 시각을 아직 알 수 없어서 오늘 플레이타임은 표시할 수 없어요. (정품 인증으로 접속하면 알 수 있어요)", "color": "gray"}}) + "]",
+        f"data modify storage {NS}:tmp pt.body append from storage {NS}:tmp pl[]",
+        f"data modify storage {NS}:tmp pt.body append value " + snbt({"type": "minecraft:plain_message", "width": 320, "contents": {
+            "text": "● 접속 중   ○ 접속하지 않음\n이 기능이 생긴 뒤 한 번이라도 접속한 사람이 표시됩니다.", "color": "dark_gray"}}),
+        f"function {NS}:ui/playtime_show with storage {NS}:tmp pt",
     ])
+    pack.fn("ui/playtime_clock", f"""
+function {NS}:clock/now
+function {NS}:ui/playtime_clock2 with storage {NS}:tmp lc
+""")
+    pack.fn("ui/playtime_clock2", f"$data modify storage {NS}:tmp pt.body set value [" + snbt(
+        {"type": "minecraft:plain_message", "width": 320, "contents": [
+            {"text": f"오늘 = 오전 {DAY_START}시 ~ 다음 날 오전 {DAY_START - 1}시 59분", "color": "yellow"},
+            {"text": "\n현재 $(now)", "color": "gray"}]}) + "]")
+    pack.fn("ui/playtime_loop", f"""
+execute unless data storage {NS}:tmp pw[0] run return 0
+function {NS}:ui/playtime_row with storage {NS}:tmp pw[0]
+data remove storage {NS}:tmp pw[0]
+function {NS}:ui/playtime_loop
+""")
+    pack.fn("ui/playtime_row", f"""
+$execute store result score #tt {NS}.tmp run scoreboard players get $(n) {NS}.pt
+$data modify storage {NS}:tmp rw set value {{n:"$(n)",o:"○",c:"gray",d:"–"}}
+$execute if entity @a[name=$(n)] run data modify storage {NS}:tmp rw merge value {{o:"●",c:"green"}}
+scoreboard players set #f {NS}.tmp 0
+$execute if score $(n) {NS}.day = #ckD {NS}.stat run scoreboard players operation #f {NS}.tmp = $(n) {NS}.pt
+$execute if score $(n) {NS}.day = #ckD {NS}.stat run scoreboard players operation #f {NS}.tmp -= $(n) {NS}.pb
+function {NS}:pt/hm
+execute if score #ckF {NS}.stat matches 1 run data modify storage {NS}:tmp rw.d set from storage {NS}:tmp hm
+scoreboard players operation #f {NS}.tmp = #tt {NS}.tmp
+function {NS}:pt/hm
+data modify storage {NS}:tmp rw.a set from storage {NS}:tmp hm
+execute store result storage {NS}:tmp rw.t int 1 run scoreboard players get #tt {NS}.tmp
+scoreboard players set #ix {NS}.tmp 0
+execute store result score #ln {NS}.tmp run data get storage {NS}:tmp pl
+function {NS}:ui/playtime_pos
+execute store result storage {NS}:tmp rw.i int 1 run scoreboard players get #ix {NS}.tmp
+function {NS}:ui/playtime_put with storage {NS}:tmp rw
+""")
+    # 전체 플레이타임이 긴 순서로 끼워 넣을 자리(#ix)를 찾는다
+    pack.fn("ui/playtime_pos", f"""
+execute if score #ix {NS}.tmp >= #ln {NS}.tmp run return 0
+execute store result storage {NS}:tmp px.i int 1 run scoreboard players get #ix {NS}.tmp
+function {NS}:ui/playtime_cmp with storage {NS}:tmp px
+execute if score #ot {NS}.tmp < #tt {NS}.tmp run return 0
+scoreboard players add #ix {NS}.tmp 1
+function {NS}:ui/playtime_pos
+""")
+    pack.fn("ui/playtime_cmp", f"$execute store result score #ot {NS}.tmp run data get storage {NS}:tmp pl[$(i)].t")
+    pack.fn("ui/playtime_put", f"$data modify storage {NS}:tmp pl insert $(i) value " + snbt({
+        "t": "$(t)", "type": "minecraft:item",
+        "item": {"id": "minecraft:player_head", "components": {"minecraft:profile": {"name": "$(n)"}}},
+        "show_decorations": False, "show_tooltip": False,
+        "description": {"width": 290, "contents": [
+            {"text": "$(o) ", "color": "$(c)"}, {"text": "$(n)", "color": "white", "bold": True},
+            {"text": "\n     오늘 ", "color": "gray"}, {"text": "$(d)", "color": "yellow"},
+            {"text": "   ·   전체 ", "color": "gray"}, {"text": "$(a)", "color": "aqua"}]}}).replace('"t":"$(t)"', '"t":$(t)'))
+    pack.fn("ui/playtime_show", "$dialog show @s " + snbt({
+        "type": "minecraft:confirmation",
+        "title": {"text": "플레이타임", "color": "gold"},
+        "body": "$(body)",
+        "yes": btn("메뉴", T_MENU),
+        "no": close_btn("gui.done"),
+    }).replace('"body":"$(body)"', '"body":$(body)'))
     pack.fn("ui/detail", f"""
 scoreboard players operation #k {NS}.tmp = #v {NS}.tmp
 scoreboard players remove #k {NS}.tmp {T_DETAIL}
@@ -1458,7 +1680,7 @@ function {NS}:admin/area_migrate2 with storage {NS}:tmp mg
         f"schedule clear {NS}:draw",
         f"kill @e[type=minecraft:marker,tag={NS}.p1]",
         f"execute if score #pt_tab {NS}.cfg matches 1 run scoreboard objectives setdisplay list",
-        *[f"scoreboard objectives remove {NS}.{o}" for o in ("dx", "dy", "dz", "pt", "pth", "ptm", "got", "left", "li", "lm", "ses", "pid")],
+        *[f"scoreboard objectives remove {NS}.{o}" for o in ("dx", "dy", "dz", "pt", "pth", "ptm", "got", "left", "li", "lm", "ses", "pid", "pb", "day")],
         f"scoreboard objectives remove {NS}",
         f"scoreboard objectives remove {NS}.stat",
         f"scoreboard objectives remove {NS}.adv",
@@ -1860,7 +2082,12 @@ data modify storage {NS}:tmp cur.when set value ""
 function {NS}:search/when with storage {NS}:tmp cur
 function {NS}:search/append with storage {NS}:tmp cur
 """)
-    pack.fn("search/when", f'$data modify storage {NS}:tmp cur.when set from storage {NS}:log map."$(t):$(id)".s')
+    # 실제 날짜가 있으면 날짜로, 없으면(예전 기록) 플레이 시작 후 시간으로
+    pack.fn("search/when", [
+        f'$data modify storage {NS}:tmp cur.when set from storage {NS}:log map."$(t):$(id)".s',
+        f'$execute if data storage {NS}:log map."$(t):$(id)".dt unless data storage {NS}:log map."$(t):$(id)"{{dt:""}} '
+        f'run data modify storage {NS}:tmp cur.when set from storage {NS}:log map."$(t):$(id)".dt',
+    ])
     done = f'data modify storage {NS}:tmp cur merge value {{mark:"✔",mc:"green"}}'
     pack.fn("search/st_item", f'$execute if data storage {NS}:data found."$(id)" run {done}')
     pack.fn("search/st_mob", f'$execute if data storage {NS}:data mobs."$(id)" run {done}')

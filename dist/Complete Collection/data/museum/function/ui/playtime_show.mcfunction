@@ -1,0 +1,1 @@
+$dialog show @s {"after_action":"none","pause":false,"type":"minecraft:confirmation","title":{"text":"플레이타임","color":"gold"},"body":$(body),"yes":{"label":"메뉴","action":{"type":"run_command","command":"/trigger museum set 1"}},"no":{"label":{"translate":"gui.done"},"action":{"type":"run_command","command":"/trigger museum set 9"}}}

@@ -16,6 +16,8 @@ scoreboard objectives remove museum.li
 scoreboard objectives remove museum.lm
 scoreboard objectives remove museum.ses
 scoreboard objectives remove museum.pid
+scoreboard objectives remove museum.pb
+scoreboard objectives remove museum.day
 scoreboard objectives remove museum
 scoreboard objectives remove museum.stat
 scoreboard objectives remove museum.adv

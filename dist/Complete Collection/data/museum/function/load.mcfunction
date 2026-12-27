@@ -16,6 +16,8 @@ scoreboard objectives add museum.li dummy
 scoreboard objectives add museum.lm dummy
 scoreboard objectives add museum.ses dummy
 scoreboard objectives add museum.pid dummy
+scoreboard objectives add museum.pb dummy
+scoreboard objectives add museum.day dummy
 scoreboard players add #session museum.stat 1
 scoreboard players operation @a museum.ses = #session museum.stat
 execute unless score #shared museum.cfg matches 0..1 run scoreboard players set #shared museum.cfg 0
@@ -34,10 +36,13 @@ scoreboard players set #c86400 museum.stat 86400
 execute unless score #show_areas museum.cfg matches 0..1 run scoreboard players set #show_areas museum.cfg 0
 execute unless score #pt_tab museum.cfg matches 0..1 run scoreboard players set #pt_tab museum.cfg 1
 function museum:gen/init_data
+function museum:gen/clock_table
 function museum:gen/search_index
 function museum:gen/recount_items
 function museum:gen/recount_mobs
 stopwatch create museum:play
+stopwatch create museum:clock
+function museum:clock/load
 execute unless score #logv museum.stat matches 2.. run function museum:log/ev_migrate
 execute unless data storage museum:log started run function museum:log/first_install
 execute if score #pt_tab museum.cfg matches 1 run scoreboard objectives setdisplay list museum.pt
@@ -46,4 +51,4 @@ schedule function museum:draw 10t replace
 scoreboard players set #menu_ok museum.tmp 0
 execute store success score #menu_ok museum.tmp run function #museum:menu_probe
 execute if score #menu_ok museum.tmp matches 0 run tellraw @a [{"text":"[박물관] ","color":"gold"},{"text":"ESC 메뉴 버튼은 월드(서버)를 껐다 켜야 생깁니다. 다른 플레이어는 그 뒤 다시 접속하세요. (/trigger museum 은 지금도 됩니다)","color":"yellow"}]
-tellraw @a [{"text":"[Complete Collection] ","color":"gold"},{"text":"v1.1.4 (MC 26.4.x) 로드됨 · ","color":"gray"},{"text":"/trigger museum","color":"yellow","click_event":{"action":"suggest_command","command":"/trigger museum"},"hover_event":{"action":"show_text","value":"클릭하면 채팅창에 입력됩니다"}},{"text":" 으로 메뉴 열기","color":"gray"}]
+tellraw @a [{"text":"[Complete Collection] ","color":"gold"},{"text":"v1.1.5 (MC 26.4.x) 로드됨 · ","color":"gray"},{"text":"/trigger museum","color":"yellow","click_event":{"action":"suggest_command","command":"/trigger museum"},"hover_event":{"action":"show_text","value":"클릭하면 채팅창에 입력됩니다"}},{"text":" 으로 메뉴 열기","color":"gray"}]

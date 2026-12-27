@@ -17,3 +17,5 @@ scoreboard players add #gd museum.tmp 1
 execute store result storage museum:tmp rec.gd int 1 run scoreboard players get #gd museum.tmp
 function museum:log/stamp_fmt with storage museum:tmp rec
 execute if data storage museum:log {pre:1b} run data modify storage museum:tmp rec.s set value "기록 시작 전"
+data modify storage museum:tmp rec merge value {dt:"",dw:""}
+execute if score #ckF museum.stat matches 1 unless data storage museum:log {pre:1b} run function museum:clock/stamp

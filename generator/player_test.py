@@ -54,7 +54,7 @@ class Bot:
     def __init__(self, name):
         self.name, self.state, self.err = name, "login", None
         self.frames, self.chat, self.dialogs, self.clears = [], [], 0, 0
-        self.dialog_reg = self.tags = b""
+        self.dialog_reg = self.tags = b""; self.window = ""
         self.ready = threading.Event(); self.lock = threading.Lock()
         self.s = socket.create_connection(("127.0.0.1", PORT)); self.f = self.s.makefile("rb")
         self.raw(0, vi(VER["protocol_version"]) + st_("127.0.0.1") + struct.pack(">H", PORT) + vi(2))
@@ -261,9 +261,11 @@ def part_main():
         a.cmd("trigger museum"); time.sleep(1)
         check("menu opens", a.dialogs >= 1, (a.dialogs, a.err))
         for v, nm in [(1001, "advancements"), (2001, "items"), (3001, "mobs"), (2, "detail list"), (4001, "detail"),
-                      (5001, "log"), (10000000, "consonant search"), (10740800, "ㄷㅇㅇ"), (9000, "settings"), (8, "text search")]:
+                      (5001, "log"), (3, "playtime"), (10000000, "consonant search"), (10740800, "ㄷㅇㅇ"), (9000, "settings"), (8, "text search")]:
             k = a.dialogs; a.cmd(f"trigger museum set {v}"); time.sleep(0.8)
             check(f"window: {nm}", a.dialogs == k + 1)
+        a.cmd("trigger museum set 3"); time.sleep(0.8)
+        check("playtime window lists offline players too; no real time without official login", "BotB" in a.window and "BotA" in a.window and "실제 시각을 아직" in a.window)
         kinds = {}
         for v, t, nm in [(5001, "", ""), (6001, "a", " – 발전과제"), (7001, "i", " – 아이템"), (8001, "m", " – 몹")]:
             k = a.dialogs; a.cmd(f"trigger museum set {v}"); time.sleep(0.8)

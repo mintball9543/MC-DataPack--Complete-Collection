@@ -1,0 +1,57 @@
+name: Detect Complete Collection update
+on:
+  push:
+    branches: [main]
+    paths: ['dist/Complete Collection.zip']
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: realms-pack-watch
+  cancel-in-progress: false
+jobs:
+  check:
+    if: vars.REALMS_WATCH_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check public ZIP version
+        id: pack
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          SHA=$(gh api "repos/$GITHUB_REPOSITORY/contents/dist/Complete%20Collection.zip?ref=main" --jq 'select(.type == "file" and .size > 0 and .size < 52428800) | .sha')
+          [[ "$SHA" =~ ^[a-f0-9]{40}$ ]]
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+      - name: Dispatch private updater only for a pending update
+        env:
+          GH_TOKEN: ${{ secrets.REALMS_TRIGGER_PAT }}
+          TARGET: ${{ vars.REALMS_UPDATE_REPO }}
+          SHA: ${{ steps.pack.outputs.sha }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$GH_TOKEN" || -z "$TARGET" ]]; then
+            echo 'Private updater is not configured; skipped.'
+            exit 0
+          fi
+          [[ "$TARGET" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]]
+          [[ "$SHA" =~ ^[a-f0-9]{40}$ ]]
+          if ! ENABLED=$(gh api "repos/$TARGET/actions/variables/AUTO_UPDATE_ENABLED" --jq .value 2>/dev/null); then
+            echo 'Could not read private updater state.'; exit 1
+          fi
+          if [[ "$ENABLED" != true ]]; then echo 'Private updater is disabled.'; exit 0; fi
+          if ! APPLIED=$(gh api "repos/$TARGET/actions/variables/LAST_APPLIED_SHA" --jq .value 2>/dev/null); then
+            echo 'Could not read applied version state.'; exit 1
+          fi
+          [[ "$APPLIED" =~ ^[a-f0-9]{40}$ ]]
+          if [[ "$SHA" == "$APPLIED" ]]; then echo 'No new datapack.'; exit 0; fi
+          ACTIVE=$(gh run list --repo "$TARGET" --workflow update.yml --limit 10 --json status --jq '[.[] | select(.status != "completed")] | length' 2>/dev/null)
+          if [[ "$ACTIVE" != 0 ]]; then echo 'Private updater already running.'; exit 0; fi
+          if gh workflow run update.yml --repo "$TARGET" --ref main -f mode=auto >/dev/null 2>&1; then
+            echo 'Private update requested.'
+          else
+            echo 'Private updater dispatch failed.'; exit 1
+          fi

@@ -24,7 +24,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HERE = os.path.dirname(os.path.abspath(__file__))
 NS = "museum"
 PACK_NAME = "Complete Collection"
-PACK_VERSION = "1.1.5"
+PACK_VERSION = "1.1.6"
 TZ_HOURS = 9              # 한국 시간 (UTC+9)
 DAY_START = 6             # 당일 플레이타임이 새로 시작하는 시각
 HOVER_MAX = 20            # 접속 안내에 마우스를 올렸을 때 보여줄 이름 수
@@ -921,11 +921,19 @@ scoreboard players operation @s {NS}.pth /= #c72000 {NS}.stat
 scoreboard players operation @s {NS}.ptm = @s {NS}.pt
 scoreboard players operation @s {NS}.ptm %= #c72000 {NS}.stat
 scoreboard players operation @s {NS}.ptm /= #c1200 {NS}.stat
-execute store result storage {NS}:tmp pt.h int 1 run scoreboard players get @s {NS}.pth
-execute store result storage {NS}:tmp pt.m int 1 run scoreboard players get @s {NS}.ptm
-function {NS}:pt/fmt with storage {NS}:tmp pt
+scoreboard players operation #f {NS}.tmp = @s {NS}.pt
+data modify storage {NS}:tmp pf set value {{l:"전체 "}}
+execute if score #ckF {NS}.stat matches 1 if score @s {NS}.day = #ckD {NS}.stat run function {NS}:pt/tab_today
+function {NS}:pt/hm
+data modify storage {NS}:tmp pf.t set from storage {NS}:tmp hm
+function {NS}:pt/fmt with storage {NS}:tmp pf
 """)
-    pack.fn("pt/fmt", f'$scoreboard players display numberformat @s {NS}.pt fixed {{text:"$(h)시간 $(m)분",color:"yellow"}}')
+    # 탭(Tab) 목록: 오늘 플레이타임 ("2시간 10분"). 실제 시각을 모르면 "전체 3시간 12분" 으로 표시
+    pack.fn("pt/tab_today", f"""
+scoreboard players operation #f {NS}.tmp -= @s {NS}.pb
+data modify storage {NS}:tmp pf.l set value ""
+""")
+    pack.fn("pt/fmt", f'$scoreboard players display numberformat @s {NS}.pt fixed [{{text:"$(l)",color:"gray"}},{{text:"$(t)",color:"yellow"}}]')
 
     # ---------------- items
     # 액자 태그

@@ -54,7 +54,7 @@ class Bot:
     def __init__(self, name):
         self.name, self.state, self.err = name, "login", None
         self.frames, self.chat, self.dialogs, self.clears = [], [], 0, 0
-        self.dialog_reg = self.tags = b""; self.window = ""
+        self.dialog_reg = self.tags = b""; self.window = self.tab = ""
         self.ready = threading.Event(); self.lock = threading.Lock()
         self.s = socket.create_connection(("127.0.0.1", PORT)); self.f = self.s.makefile("rb")
         self.raw(0, vi(VER["protocol_version"]) + st_("127.0.0.1") + struct.pack(">H", PORT) + vi(2))
@@ -110,6 +110,7 @@ class Bot:
                 eid, o = rvi(d); typ, _ = rvi(d, o + 16)
                 if typ == FRAME: self.frames.append(eid)
             elif n == "show_dialog": self.dialogs += 1; self.window = d.decode("utf-8", "replace")
+            elif n == "set_score" and b"museum.pt" in d and self.name.encode() in d: self.tab = d.decode("utf-8", "replace")
             elif n == "clear_dialog": self.clears += 1
             elif n == "system_chat": self.chat.append(d.decode("utf-8", "replace"))
 
@@ -264,6 +265,7 @@ def part_main():
                       (5001, "log"), (3, "playtime"), (10000000, "consonant search"), (10740800, "ㄷㅇㅇ"), (9000, "settings"), (8, "text search")]:
             k = a.dialogs; a.cmd(f"trigger museum set {v}"); time.sleep(0.8)
             check(f"window: {nm}", a.dialogs == k + 1)
+        check("Tab list: total playtime when the real time is unknown", "전체 " in a.tab and "분" in a.tab, a.tab)
         a.cmd("trigger museum set 3"); time.sleep(0.8)
         check("playtime window lists offline players too; no real time without official login", "BotB" in a.window and "BotA" in a.window and "실제 시각을 아직" in a.window)
         kinds = {}

@@ -174,6 +174,7 @@ def main():
         check("no helper entity is left behind", "Test failed" in S.cmd("execute if entity @e[type=item_display]"))
         S.cmd("scoreboard players add BotA museum.pt 146400")  # 2시간 2분
         ok, r, hm = window(a); check("window: today and total, current time", ok and r == [("BotA", "●", "2시간 2분", "2시간 2분")] and hm == (22, 0), (ok, r, hm))
+        check("Tab list shows today, without a label", "2시간 2분" in a.tab and "오늘" not in a.tab and "전체" not in a.tab, a.tab)
         a.cmd("trigger museum"); time.sleep(0.8); check("main menu shows today", "(오늘 2시간 2분)" in a.window)
         l = display("diamond"); check("record has the real date and time", re.match(r"\\n2026-12-20 22:0\d · ⏱ 0일 0시간 \d+분 · 게임 \d+일차$", l) is not None, l)
         S.cmd('function museum:search/run {q:"다이아몬드"}'); o = S.cmd("data get storage museum:tmp pg.body")
@@ -189,6 +190,7 @@ def main():
         time.sleep(1.2); ok, r, hm = window(b)
         check("06:00 starts a new day while playing; totals stay", ok and score("#ckD", "stat") == d0 + 1 and hm == (6, 0)
               and r == [("BotB", "●", "0분", "3시간 4분"), ("BotA", "○", "0분", "2시간 2분")], (r, hm))
+        check("Tab list restarts at 06:00", "0분" in b.tab and "시간" not in b.tab and "전체" not in b.tab, b.tab)
         S.cmd("scoreboard players add BotB museum.pt 12000"); ok, r, _ = window(b)
         check("today counts again after 06:00", r[0] == ("BotB", "●", "10분", "3시간 14분"), r)
         c = join("BotC", kst(20, 3, 0)); ck = score("#ckT", "stat")
